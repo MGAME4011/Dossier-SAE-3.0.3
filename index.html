@@ -3,15 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ground Scanner</title>
+  <title>Groundchecker</title>
   <link rel="stylesheet" href="style.css">
-  <script src="config_API.js"></script>
-  <script src="dashboard.js"></script>
+
 </head>
 <body class="dashboard">
   <header class="entete">
-    <h1 id="titre"></h1>
+    <h1>Notre coin du jardin</h1>
     <a class="bouton-ar" href="ar.html">Mode AR</a>
   </header>
+
+  <!-- Les données s'affichent ici -->
+  <main id="donnees" class="grille">Chargement…</main>
+
+  <!-- Les scripts, dans cet ordre -->
+  <script src="config_API.js"></script>
+  <scripts src = "dashboard.js"></scripts>
 </body>
 </html>
