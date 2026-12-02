@@ -35,5 +35,7 @@ async function lireHistorique(device, metric) {
 // Phrase affichée sur l'accueil et en AR : "Le sol va bien" / "Il faut continuer de l'entretenir !"
 // Basée sur plant.soil_status (state : 'ok', 'dry', 'wet' ; min / max d'humidité)
 function messageSol(soilStatus) {
-  // À FAIRE : renvoyer { titre, conseil }
+  if (soilStatus.state === 'dry') return { titre: 'Le sol est sec', conseil: 'Pensez à arroser la parcelle !' };
+  if (soilStatus.state === 'wet') return { titre: 'Le sol est trop humide', conseil: "Inutile d'arroser pour l'instant." };
+  return { titre: 'Le sol va bien', conseil: "Il faut continuer de l'entretenir !" };
 }

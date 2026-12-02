@@ -1,25 +1,94 @@
-/* Réalité augmentée (ar.html) — téléphone ET ordinateur (webcam), comme le reste du site
-   Les règles techniques de la caméra (#ar, a-scene) restent dans style.css.
-   Maquette, 3 états de la même page :
-     1. Scan       : consigne "Capturez le tracker…" + viseur + volet "Qu'est-ce qu'il faut scanner ?"
-     2. Détecté    : tracker encadré + "Parcelle T03 / Le sol va bien" + "Recherche en cours"
-     3. Données    : bulles Température / Humidité / Conductivité + panneau d'état en bas */
+/* Police de la maquette (doit rester la 1re ligne du fichier) */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&display=swap');
 
-/* ---------- Lien vers le dashboard (en haut à droite, en face de .retour) ---------- */
-.lien-informations {
-  position: fixed; top: 12px; right: 12px; padding: 8px 14px; border-radius: 999px;
-  background: rgba(14, 21, 18, .75); color: #fff; text-decoration: none;
+/* ---------- Base de la page ---------- */
+body.mode-ar { margin: 0; font-family: 'Archivo', var(--police-texte); color: #fff; }
+
+/* ---------- Caméra : NE PAS TOUCHER ---------- */
+#ar { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
+#ar a-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- L'écran 1 ne s'affiche que pendant le scan ---------- */
+.consigne-scan, .viseur, .volet-aide { display: none; }
+.etat-scan .consigne-scan, .etat-scan .viseur, .etat-scan .volet-aide { display: block; }
+
+/* Le lien "Informations" n'est pas sur la maquette de l'écran 1 */
+.etat-scan .lien-informations { display: none; }
+
+/* ---------- Bouton retour : rond brun avec un chevron ---------- */
+.retour {
+  position: fixed; top: 16px; left: 16px; z-index: 10;
+  width: 40px; height: 40px; border-radius: 50%;
+  /* flex et pas grid : en grid, le texte caché prenait une 2e ligne et poussait la flèche vers le haut */
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(46, 34, 28, .75);
+  font-size: 0; text-decoration: none; /* cache le texte "← Tableau de bord" */
+}
+.retour::before { /* le chevron "<" dessiné avec 2 bordures */
+  content: ''; width: 10px; height: 10px;
+  border-left: 3px solid #fff; border-bottom: 3px solid #fff;
+  /* une fois tourné, le "<" penche à gauche de sa boîte : translateX le ramène au centre du rond */
+  transform: translateX(3.5px) rotate(45deg);
 }
 
-/* ---------- 1. Scan ---------- */
-.consigne-scan { /* bulle verte en haut */ }
-.viseur { /* 4 coins jaunes au centre */ }
-.volet-aide { /* volet brun du bas, illustration tracker + téléphone */ }
+.lien-informations {
+  position: fixed; top: 16px; right: 16px; z-index: 10; padding: 10px 16px;
+  border-radius: var(--rayon-pilule); background: rgba(46, 34, 28, .75);
+  color: #fff; font-weight: 700; text-decoration: none;
+}
 
-/* ---------- 2. Détecté ---------- */
-.badge-parcelle { /* pilule verte "Parcelle T03" */ }
-.recherche { /* "••• Recherche en cours" */ }
+/* ---------- Bulle verte "Capturez le tracker…" ---------- */
+.consigne-scan {
+  position: fixed; top: 64px; left: 12px; right: 12px; z-index: 10; margin: 0;
+  padding: 14px 24px; border-radius: 40px;
+  background: rgba(38, 84, 62, .85);
+  font-size: 22px; font-weight: 800; line-height: 1.2; text-align: center;
+  pointer-events: none;
+}
 
-/* ---------- 3. Données ---------- */
-.bulle-mesure { /* carte brune semi-transparente + point d'ancrage */ }
-.panneau-etat { /* "Le sol va bien / Il faut continuer de l'entretenir !" */ }
+/* ---------- Viseur : 4 coins jaune-vert ---------- */
+.viseur {
+  position: fixed; top: 39%; left: 50%; z-index: 10;
+  width: 45vw; max-width: 260px; aspect-ratio: 1;
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.viseur span { position: absolute; width: 22%; height: 22%; border: 6px solid var(--anis); }
+.viseur span:nth-child(1) { top: 0;    left: 0;  border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
+.viseur span:nth-child(2) { top: 0;    right: 0; border-left: 0;  border-bottom: 0; border-top-right-radius: 14px; }
+.viseur span:nth-child(3) { bottom: 0; left: 0;  border-right: 0; border-top: 0;    border-bottom-left-radius: 14px; }
+.viseur span:nth-child(4) { bottom: 0; right: 0; border-left: 0;  border-top: 0;    border-bottom-right-radius: 14px; }
+
+/* Cercle de chargement ajouté par MindAR (pendant le téléchargement des trackers) :
+   MindAR le centre sur l'écran, on le place au centre du viseur (même top: 39%) et
+   un peu plus petit pour qu'il tienne dedans. Pas de transform : MindAR l'utilise pour le faire tourner.
+   ".mode-ar" devant : sinon le style de MindAR, ajouté APRÈS le nôtre, gagnerait */
+.mode-ar .mindar-ui-loading .loader {
+  position: absolute; top: 39%; left: 50%;
+  box-sizing: border-box; width: 100px; height: 100px; margin: -50px 0 0 -50px;
+  border-width: 12px;
+}
+
+/* ---------- Volet brun du bas ---------- */
+.volet-aide {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  padding: 12px 20px 20px; text-align: center;
+  background: var(--brun);
+  border-radius: 50% 50% 0 0 / 28px 28px 0 0; /* le haut en arc */
+}
+.volet-aide::before { /* la petite poignée grise */
+  content: ''; display: block; width: 50px; height: 5px; margin: 0 auto 14px;
+  border-radius: 3px; background: #d9d9d9;
+}
+.volet-aide h2 { margin: 0 0 6px; font-size: 32px; font-weight: 900; line-height: 1.02; }
+.volet-aide p { margin: 0 0 14px; font-size: 20px; font-weight: 800; line-height: 1.2; }
+/* Le tracker et le téléphone, côte à côte, alignés en bas */
+.aide-images { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+.aide-tracker { /* carré blanc arrondi avec un contour, comme le vrai tracker */
+  width: 108px; height: 108px; box-sizing: border-box; padding: 6px;
+  background: #fff; border: 3px solid #1a1a1a; border-radius: 14px;
+}
+.aide-telephone { height: 140px; }
+
+/* ---------- Écrans 2 et 3 ----------
+   Rien ici : le panneau, le cadre et les bulles sont des objets 3D A-Frame,
+   leur style (couleurs, tailles) est dans js/composants.js (creerPanneauEtat, creerBulleMesure) */

@@ -8,23 +8,20 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <!-- MindAR 1.2.5 du jardin, servi par l'API : il garde le tracker le mieux reconnu, pas le premier qui passe -->
   <script src="https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api/assets/mindar/mindar-image-aframe-jardin-v1.js"></script>
-  <link rel="stylesheet" href="style.css">
-  <!-- Ajouts : styles de la maquette (mêmes fichiers communs que les autres pages du site) -->
+  <!-- Styles de la maquette (style.css a été supprimé : les règles caméra sont dans css/ar.css) -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/commun.css">
   <link rel="stylesheet" href="css/ar.css">
   <link rel="stylesheet" href="css/desktop.css">
-  <!-- commun.js n'existe plus (remplacé par config_API.js au commit "Possibilité d'accès aux données rajoutée") :
-       cette ligne donne juste une erreur 404 sans effet, elle est gardée telle quelle -->
-  <script src="commun.js"></script>
-  <!-- Ajouts : API + outils partagés (creerCarte, utilisé par ar.js, est dans js/composants.js) -->
+  <!-- API + outils partagés (GRANDEURS, messageSol, creerPanneauEtat, creerBulleMesure…) -->
   <script src="config_API.js"></script>
   <script src="js/donnees.js"></script>
   <script src="js/composants.js"></script>
   <!-- defer ajouté : ar.js cherche <a-scene>, qui n'existe qu'une fois le <body> lu -->
   <script src="ar.js" defer></script>
 </head>
-<body class="mode-ar">
+<!-- La classe etat-… du body choisit l'écran affiché : etat-scan → etat-detecte → etat-donnees -->
+<body class="mode-ar etat-scan">
   <div id="ar">
     <a-scene
       mindar-image="autoStart: false; uiScanning: no; maxTrack: 1"
@@ -38,9 +35,20 @@
   <a class="retour" href="index.html">← Tableau de bord</a>
   <!-- Ajout : lien vers le dashboard, pour relier l'AR aux 2 autres pages du site -->
   <a class="lien-informations" href="dashboard.html">Informations</a>
-  <p id="statut">Chargement…</p>
-  <aside id="panneau" hidden></aside>
 
+  <!-- ÉCRAN 1 : Scan. #statut est la bulle verte du haut : ar.js change son texte -->
+  <p id="statut" class="consigne-scan">Chargement…</p>
+  <div class="viseur"><span></span><span></span><span></span><span></span></div>
+  <section class="volet-aide">
+    <h2>Qu'est-ce qu'il faut scanner ?</h2>
+    <p>Scannez le tracker correspondant à la parcelle T03</p>
+    <div class="aide-images">
+      <img class="aide-tracker" src="assets/images/ar/tracker-t03.webp" alt="Le tracker de la parcelle T03">
+      <img class="aide-telephone" src="assets/images/ar/telephone.png" alt="">
+    </div>
+  </section>
+
+  <!-- ÉCRANS 2 et 3 : tout est EN 3D, accroché au tracker (panneau, cadre, bulles) : voir ar.js -->
 
 </body>
 </html>
