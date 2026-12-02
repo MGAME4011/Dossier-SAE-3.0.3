@@ -14,7 +14,12 @@ const BULLES = [
   { sensor: 'soil_temperature', position: '1.3 1.2 -1' },
   { sensor: 'soil_moisture',    position: '-1.3 0.8 -1' },
   { sensor: 'soil_EC',          position: '1.2 -0.2 -1.5' },
+  { sensor: 'soil_pore_EC',     position: '-1.2 -0.2 -1.5' }, // nouvelle
 ];
+
+// La qualité du sol n'est pas une mesure de capteur : elle a sa propre bulle
+const QUALITES = { ok: 'Bonne', dry: 'Sol sec', wet: 'Trop humide' };
+const POSITION_QUALITE = '0 1.8 -1.2';
 
 let ancreT03 = null; // l'ancre de NOTRE tracker (créée par creerAncre)
 let visible = null;  // le tracker visé en ce moment
@@ -117,11 +122,12 @@ function remplir(plant) {
   const message = messageSol(plant.soil_status); // js/donnees.js
   ancreT03.querySelector('.titre-sol').setAttribute('value', sansAccents(message.titre));
   ancreT03.querySelector('.conseil-sol').setAttribute('value', sansAccents(message.conseil));
-
   const groupe = ancreT03.querySelector('.bulles');
   for (const bulle of BULLES) {
     const mesure = plant.latest.find((m) => m.sensor === bulle.sensor);
     groupe.append(creerBulleMesure(GRANDEURS[bulle.sensor].libelle, mesure, bulle.position));
+    const qualite = QUALITES[plant.soil_status.state] ?? '-';
+    groupe.append(creerBulle('Qualité du sol', qualite, POSITION_QUALITE));
   }
 }
 

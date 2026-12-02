@@ -69,27 +69,33 @@ function creerPanneauEtat() {
 
 // Écran 3 : une bulle de donnée EN 3D, posée sur la parcelle (Température, Humidité, Conductivité)
 // libelle : GRANDEURS[…].libelle (js/donnees.js) ; mesure : un élément de plant.latest ; position : "x y z"
-function creerBulleMesure(libelle, mesure, position) {
+// Une bulle 3D générique : un titre, une valeur déjà en texte, une position
+function creerBulle(libelle, valeur, position) {
   const bulle = document.createElement('a-entity');
   bulle.setAttribute('position', position);
 
-  // "11.3 °C" → "11,3 C" : le ° ne s'affiche pas en 3D
-  const valeur = formater(mesure).replace('°', '').replace('.', ','); // formater() : config_API.js
-
-  const point = document.createElement('a-sphere'); // le point posé sur la plante, sous la bulle
+  const point = document.createElement('a-sphere');
   point.setAttribute('radius', 0.07);
   point.setAttribute('color', '#2e221c');
   point.setAttribute('position', '0 -0.6 0');
 
+  // Texte plus petit pour les titres longs ("Conductivité de l'eau")
+  const tailleTitre = libelle.length > 15 ? 2.1 : 3;
+
   bulle.append(
     creerFond3D(1.2, 0.55, '#2e221c', '0 0 0'),
-    creerTexte3D(libelle, '#f4d35e', 3, '0 0.13 0.01'), // --jaune
+    creerTexte3D(libelle, '#f4d35e', tailleTitre, '0 0.13 0.01'),
     creerTexte3D(valeur, '#ffffff', 4, '0 -0.1 0.01'),
     point,
   );
   return bulle;
 }
 
+// Une bulle pour une mesure de capteur (un élément de plant.latest)
+function creerBulleMesure(libelle, mesure, position) {
+  const valeur = formater(mesure).replace('°', '').replace('.', ',');
+  return creerBulle(libelle, valeur, position);
+}
 // La police 3D d'A-Frame ne connaît que l'ASCII : « Crète » s'afficherait « Crte »
 // (déplacée depuis ar.js : utilisée par ar.js ET par les fonctions 3D ci-dessus)
 function sansAccents(texte) {
