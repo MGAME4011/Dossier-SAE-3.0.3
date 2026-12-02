@@ -5,13 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ground Scanner</title>
   <link rel="stylesheet" href="style.css">
+  <!-- Ajouts : styles de la maquette (communs, accueil, puis mise en page grand écran en dernier) -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/commun.css">
+  <link rel="stylesheet" href="css/accueil.css">
+  <link rel="stylesheet" href="css/desktop.css">
   <script src="config_API.js"></script>
+  <!-- dashboard.js sert maintenant à dashboard.html : il est vide pour l'instant, donc sans effet ici -->
   <script src="dashboard.js"></script>
+  <!-- Ajouts : outils partagés + logique de l'accueil (defer = exécutés une fois la page lue) -->
+  <script src="js/donnees.js" defer></script>
+  <script src="js/composants.js" defer></script>
+  <script src="accueil.js" defer></script>
 </head>
-<body class="dashboard">
-  <header class="entete">
-    <h1 id="titre"></h1>
+<!-- Maquette : "Écran d'accueil" (même page sur téléphone et ordinateur) -->
+<body class="dashboard page-accueil">
+  <header class="entete entete-accueil">
+    <!-- Ajout : logo G.C -->
+    <img class="logo" src="assets/images/logo/logo-gc.svg" alt="Ground Checker">
+    <h1 id="titre">GROUND CHECKER</h1>
+    <!-- Ajout : sous-titre de la maquette -->
+    <p class="sous-titre">Retrouvez les données de la parcelle <span id="nom-parcelle">T03</span> sur cette appli</p>
+    <!-- Réalité augmentée : accessible sur téléphone et ordinateur -->
     <a class="bouton-ar" href="ar.html">Mode AR</a>
   </header>
+
+  <!-- Ajouts : contenu de l'écran d'accueil -->
+  <main>
+    <!-- Grille T01 → T10 (T03 en surbrillance) : remplie par accueil.js -->
+    <div class="grille-parcelles" id="parcelles"></div>
+
+    <section class="fleurs">
+      <h2>Retrouvez ces fleurs dans cette parcelle :</h2>
+      <!-- Une carte par fleur : remplie par accueil.js -->
+      <div class="liste-fleurs" id="fleurs"></div>
+      <a class="bouton bouton-informations" href="dashboard.html">Informations de la parcelle</a>
+    </section>
+  </main>
 </body>
 </html>

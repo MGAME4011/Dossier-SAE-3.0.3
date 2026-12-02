@@ -9,8 +9,20 @@
   <!-- MindAR 1.2.5 du jardin, servi par l'API : il garde le tracker le mieux reconnu, pas le premier qui passe -->
   <script src="https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api/assets/mindar/mindar-image-aframe-jardin-v1.js"></script>
   <link rel="stylesheet" href="style.css">
+  <!-- Ajouts : styles de la maquette (mêmes fichiers communs que les autres pages du site) -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/commun.css">
+  <link rel="stylesheet" href="css/ar.css">
+  <link rel="stylesheet" href="css/desktop.css">
+  <!-- commun.js n'existe plus (remplacé par config_API.js au commit "Possibilité d'accès aux données rajoutée") :
+       cette ligne donne juste une erreur 404 sans effet, elle est gardée telle quelle -->
   <script src="commun.js"></script>
-  <script src="ar.js"></script>
+  <!-- Ajouts : API + outils partagés (creerCarte, utilisé par ar.js, est dans js/composants.js) -->
+  <script src="config_API.js"></script>
+  <script src="js/donnees.js"></script>
+  <script src="js/composants.js"></script>
+  <!-- defer ajouté : ar.js cherche <a-scene>, qui n'existe qu'une fois le <body> lu -->
+  <script src="ar.js" defer></script>
 </head>
 <body class="mode-ar">
   <div id="ar">
@@ -24,6 +36,8 @@
   </div>
 
   <a class="retour" href="index.html">← Tableau de bord</a>
+  <!-- Ajout : lien vers le dashboard, pour relier l'AR aux 2 autres pages du site -->
+  <a class="lien-informations" href="dashboard.html">Informations</a>
   <p id="statut">Chargement…</p>
   <aside id="panneau" hidden></aside>
 

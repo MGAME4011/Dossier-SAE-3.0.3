@@ -27,5 +27,8 @@ function formater(mesure) {
   return mesure.v + (mesure.unit ? ' ' + mesure.unit : '');
 }
 
-const mesure = plants[0].latest[0]; // 1er plant, 1re mesure
-zone.textContent = `${mesure.label} : ${mesure.v ?? '—'} ${mesure.unit ?? ''}`;
+// Exemple mis en commentaire (pas supprimé) : `plants` et `zone` n'existent pas dans ce fichier,
+// ces 2 lignes provoquaient une erreur au chargement de toutes les pages.
+// À réutiliser dans le script d'une page, une fois les plants lus avec lirePlants() :
+// const mesure = plants[0].latest[0]; // 1er plant, 1re mesure
+// zone.textContent = `${mesure.label} : ${mesure.v ?? '—'} ${mesure.unit ?? ''}`;

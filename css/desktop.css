@@ -1,0 +1,16 @@
+/* Mise en page grand écran (maquettes "Écran d'accueil Desktop" et "Dashboard")
+   Un seul site : mêmes pages, mêmes liens et mêmes fonctions que sur téléphone (AR comprise),
+   seule la disposition change. À charger EN DERNIER sur toutes les pages. */
+
+@media (min-width: 1024px) {
+  /* ---------- Accueil : logo G.C à gauche du titre, grille centrée ---------- */
+  .entete-accueil { }
+
+  /* ---------- Dashboard : fond --anis, cartes en grille ---------- */
+  .page-dashboard { }
+  /* Grille : Humidité + Température sur la 1re ligne, les 3 courbes sur la 2e */
+  .grille-mesures { }
+
+  /* ---------- AR : panneau et bulles moins larges que l'écran ---------- */
+  .mode-ar #panneau { }
+}

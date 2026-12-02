@@ -1,0 +1,17 @@
+/* Écran d'accueil (index.html) — version mobile. Desktop : css/desktop.css */
+
+/* ---------- En-tête : titre GROUND CHECKER + sous-titre ---------- */
+.entete-accueil { }
+
+/* ---------- Grille des parcelles T01 → T10 (5 colonnes × 2 lignes) ---------- */
+.grille-parcelles { }
+.parcelle { }
+.parcelle.active { /* T03 : --saumon */ }
+
+/* ---------- "Retrouvez ces fleurs dans cette parcelle" ---------- */
+.fleurs { /* fond --anis, haut en vague */ }
+.carte-fleur { /* fond --brun, photo à gauche */ }
+.carte-fleur h3 { /* --jaune */ }
+
+/* ---------- Bouton "Informations de la parcelle" ---------- */
+.bouton-informations { }

@@ -1,0 +1,19 @@
+/* Éléments partagés par toutes les pages du site (accueil, dashboard, AR).
+   Un seul site : mêmes éléments sur téléphone et ordinateur, seule la mise en page change (css/desktop.css).
+   Dépend de css/variables.css */
+
+/* ---------- Logo G.C (lien vers l'accueil) ---------- */
+.logo { }
+
+/* ---------- Boutons ---------- */
+.bouton {
+  /* À FAIRE : pilule verte (--vert), texte clair */
+}
+.bouton-retour {
+  /* À FAIRE : rond brun avec flèche */
+}
+
+/* ---------- Vague de séparation (accueil + écrans AR) ---------- */
+.vague {
+  /* À FAIRE : SVG ou clip-path */
+}

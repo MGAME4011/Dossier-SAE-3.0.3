@@ -1,0 +1,20 @@
+/* Dashboard (dashboard.html) — version mobile ("Informations"). Desktop : css/desktop.css */
+
+.page-dashboard { /* mobile : fond --brun */ }
+
+/* ---------- En-tête : retour + "Informations" + bouton Réalité Augmentée ---------- */
+.entete-dashboard { }
+
+/* ---------- Cartes de mesure (mobile : les unes sous les autres) ---------- */
+.grille-mesures { }
+.carte-mesure { }
+.carte-mesure h2 { }
+.carte-mesure .valeur { }
+.carte-mesure .graphique { }
+
+/* Couleur de chaque grandeur */
+#humidite        { /* --orange */ }
+#temperature     { /* jauge */ }
+#conductivite    { /* --jaune */ }
+#conductivite-eau { /* --jaune */ }
+#permittivite    { /* --saumon */ }

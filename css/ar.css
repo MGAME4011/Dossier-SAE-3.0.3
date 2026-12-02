@@ -1,0 +1,25 @@
+/* Réalité augmentée (ar.html) — téléphone ET ordinateur (webcam), comme le reste du site
+   Les règles techniques de la caméra (#ar, a-scene) restent dans style.css.
+   Maquette, 3 états de la même page :
+     1. Scan       : consigne "Capturez le tracker…" + viseur + volet "Qu'est-ce qu'il faut scanner ?"
+     2. Détecté    : tracker encadré + "Parcelle T03 / Le sol va bien" + "Recherche en cours"
+     3. Données    : bulles Température / Humidité / Conductivité + panneau d'état en bas */
+
+/* ---------- Lien vers le dashboard (en haut à droite, en face de .retour) ---------- */
+.lien-informations {
+  position: fixed; top: 12px; right: 12px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(14, 21, 18, .75); color: #fff; text-decoration: none;
+}
+
+/* ---------- 1. Scan ---------- */
+.consigne-scan { /* bulle verte en haut */ }
+.viseur { /* 4 coins jaunes au centre */ }
+.volet-aide { /* volet brun du bas, illustration tracker + téléphone */ }
+
+/* ---------- 2. Détecté ---------- */
+.badge-parcelle { /* pilule verte "Parcelle T03" */ }
+.recherche { /* "••• Recherche en cours" */ }
+
+/* ---------- 3. Données ---------- */
+.bulle-mesure { /* carte brune semi-transparente + point d'ancrage */ }
+.panneau-etat { /* "Le sol va bien / Il faut continuer de l'entretenir !" */ }

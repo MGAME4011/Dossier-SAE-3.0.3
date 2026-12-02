@@ -1,0 +1,26 @@
+/* Tokens de la maquette Figma (couleurs relevées sur les captures : à ajuster avec les valeurs exactes du Figma)
+   À charger en premier, après style.css. Utilisé par toutes les pages. */
+:root {
+  /* Couleurs */
+  --brun: #2e221c;          /* fonds sombres, boutons parcelles, cartes fleurs, dashboard mobile */
+  --anis: #c9d84e;          /* bas de l'accueil, fond du dashboard desktop, logo */
+  --creme: #eef1e8;         /* haut de l'accueil */
+  --vert: #216b52;          /* boutons "Informations de la parcelle" / "Réalité Augmentée" */
+  --saumon: #e07a6f;        /* parcelle active (T03), permittivité, seuil bas */
+  --jaune: #f4d35e;         /* conductivité, noms des fleurs */
+  --orange: #f0a868;        /* humidité */
+  --vert-clair: #a9cf6e;    /* jauge, seuil haut */
+  --vert-fonce: #6e9a3e;    /* jauge */
+  --texte-clair: #f5efe6;   /* texte sur fond brun */
+  --texte-sombre: #14201a;  /* texte sur fond clair */
+
+  /* Polices (fichiers dans assets/fonts/ ou Google Fonts) */
+  --police-titre: 'Archivo Black', system-ui, sans-serif;  /* GROUND CHECKER — à remplacer par celle du Figma */
+  --police-texte: system-ui, sans-serif;
+
+  /* Formes */
+  --rayon: 12px;
+  --rayon-pilule: 999px;
+
+  /* Point de bascule mobile → desktop (repris en dur dans css/desktop.css : 1024px) */
+}
