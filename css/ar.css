@@ -1,10 +1,10 @@
-/* Police de la maquette (doit rester la 1re ligne du fichier) */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&display=swap');
+/* Police : Bricolage Grotesque pour tout le site, déclarée dans css/variables.css
+   (--police-texte, --police-titre). Archivo (Google Fonts) n'est plus utilisée. */
 
 /* ---------- Base de la page ---------- */
-body.mode-ar { margin: 0; font-family: 'Archivo', var(--police-texte); color: #fff; }
+body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
 
-/* ---------- Caméra : NE PAS TOUCHER ---------- */
+/* ---------- Détéction caméra ---------- */
 #ar { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
 #ar a-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -12,22 +12,24 @@ body.mode-ar { margin: 0; font-family: 'Archivo', var(--police-texte); color: #f
 .consigne-scan, .viseur, .volet-aide { display: none; }
 .etat-scan .consigne-scan, .etat-scan .viseur, .etat-scan .volet-aide { display: block; }
 
-/* Le lien "Informations" n'est pas sur la maquette de l'écran 1 */
+/* chagement d'écran une fois le QR code scanné */
 .etat-scan .lien-informations { display: none; }
 
-/* ---------- Bouton retour : rond brun avec un chevron ---------- */
+/* ---------- Bouton de retour en haut à gauche  ---------- */
 .retour {
   position: fixed; top: 16px; left: 16px; z-index: 10;
   width: 40px; height: 40px; border-radius: 50%;
-  /* flex et pas grid : en grid, le texte caché prenait une 2e ligne et poussait la flèche vers le haut */
+  
+  /*chevron en flex pour le responsive*/
   display: flex; align-items: center; justify-content: center;
   background: rgba(46, 34, 28, .75);
   font-size: 0; text-decoration: none; /* cache le texte "← Tableau de bord" */
 }
-.retour::before { /* le chevron "<" dessiné avec 2 bordures */
+
+/* le chevron "<" dessiné avec 2 bordures */
+.retour::before {
   content: ''; width: 10px; height: 10px;
   border-left: 3px solid #fff; border-bottom: 3px solid #fff;
-  /* une fois tourné, le "<" penche à gauche de sa boîte : translateX le ramène au centre du rond */
   transform: translateX(3.5px) rotate(45deg);
 }
 
@@ -45,7 +47,8 @@ body.mode-ar { margin: 0; font-family: 'Archivo', var(--police-texte); color: #f
   max-width: 520px; /* sur ordinateur : la bulle ne s'étale pas sur toute la largeur */
   padding: clamp(10px, 1.8vh, 14px) 18px; border-radius: 40px;
   background: rgba(38, 84, 62, .85);
-  font-size: clamp(15px, min(5vw, 3vh), 22px); font-weight: 800; line-height: 1.2; text-align: center;
+  font-family: var(--police-titre); font-weight: 700;
+  font-size: clamp(15px, min(5vw, 3vh), 22px); line-height: 1.2; text-align: center;
   pointer-events: none;
 }
 
@@ -61,26 +64,24 @@ body.mode-ar { margin: 0; font-family: 'Archivo', var(--police-texte); color: #f
 .viseur span:nth-child(3) { bottom: 0; left: 0;  border-right: 0; border-top: 0;    border-bottom-left-radius: 14px; }
 .viseur span:nth-child(4) { bottom: 0; right: 0; border-left: 0;  border-top: 0;    border-bottom-right-radius: 14px; }
 
-/* Cercle de chargement ajouté par MindAR (pendant le téléchargement des trackers) :
-   MindAR le centre sur l'écran, on le place au centre du viseur (même top: 39%) et
-   un peu plus petit pour qu'il tienne dedans. Pas de transform : MindAR l'utilise pour le faire tourner.
-   ".mode-ar" devant : sinon le style de MindAR, ajouté APRÈS le nôtre, gagnerait */
+/* 30vh : il ne descend jamais sous le volet */
 .mode-ar .mindar-ui-loading .loader {
   position: absolute; top: 39%; left: 50%;
   box-sizing: border-box; width: 100px; height: 100px; margin: -50px 0 0 -50px;
   border-width: 12px;
 }
 
-/* ---------- Volet brun du bas ---------- */
+/* ---------- gros élément marron en bas ---------- */
 .volet-aide {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   padding: 12px 20px 20px; text-align: center;
   background: var(--brun);
   border-radius: 50% 50% 0 0 / 28px 28px 0 0; /* le haut en arc */
 }
-
-.volet-aide h2 { margin: 0 0 6px; font-size: clamp(20px, min(8vw, 4.6vh), 32px); font-weight: 900; line-height: 1.02; }
-.volet-aide p { margin: 0 0 14px; font-size: clamp(14px, min(5vw, 2.9vh), 20px); font-weight: 800; line-height: 1.2; }
+/* ---------- Texte du panneau marron ---------- */
+.volet-aide h2 { margin: 20 0 6px; font-size: clamp(20px, min(8vw, 4.6vh), 32px); line-height: 1.02;
+  font-family: var(--police-titre); font-weight: 700; }
+.volet-aide p { margin: 20 0 14px; font-size: clamp(14px, min(5vw, 2.9vh), 20px); font-weight: 800; line-height: 1.2; }
 /* Le tracker et le téléphone, côte à côte, alignés en bas */
 .aide-images { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
 .aide-tracker { /* carré blanc arrondi avec un contour, comme le vrai tracker */

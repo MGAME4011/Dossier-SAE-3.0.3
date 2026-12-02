@@ -5,67 +5,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ground Checker · Informations</title>
 
-  <!-- Styles : tokens de la maquette, puis la page, puis la version desktop -->
+  <!-- Styles : tokens de la maquette, base commune, page, puis version desktop -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/commun.css">
   <link rel="stylesheet" href="css/dashboard.css">
-  <link rel="stylesheet" href="css/desktop.css">
+  <link rel="stylesheet" href="css/desktop.css" media="(min-width: 768px)">
 </head>
-<!-- Maquette : "Dashboard" / "Informations". Même page sur téléphone et ordinateur -->
 <body class="page-dashboard">
 
   <header class="entete-dashboard">
-    <a class="logo" href="index.html">
-      <img src="assets/images/logo/logo-gc.svg" alt="Ground Checker — accueil">
+    <a class="logo" href="index.html" aria-label="Ground Checker — Retour à l'accueil">
+      <img src="assets/images/logo/logo-gc.svg" alt="" width="40" height="40">
     </a>
+    
     <h1>Informations</h1>
 
-    <!-- Liens vers les 2 autres pages du site -->
-    <a class="bouton bouton-accueil" href="index.html">Aller à l'accueil</a>
-    <a class="bouton bouton-ar" href="ar.html">Réalité Augmentée</a>
+    <!-- Navigation regroupée dans une balise <nav> sémantique -->
+    <nav class="navigation-principale" aria-label="Navigation principale">
+      <a class="bouton bouton-accueil" href="index.html">Aller à l'accueil</a>
+      <a class="bouton bouton-ar" href="ar.html">Réalité Augmentée</a>
+    </nav>
   </header>
 
-  <!-- Remplacé par dashboard.js : caché une fois les données reçues, message d'erreur sinon -->
-  <p id="statut-donnees" class="statut-donnees">Chargement…</p>
+  <main>
+    <!-- role="status" et aria-live annoncent les changements aux lecteurs d'écran -->
+    <p id="statut-donnees" class="statut-donnees" role="status" aria-live="polite">
+      Chargement…
+    </p>
 
-  <!-- Une carte par grandeur. data-metric = clé de la grandeur dans l'API -->
-  <main class="grille-mesures">
-    <section class="carte-mesure" id="humidite" data-metric="soil_moisture">
-      <h2><img class="icone" src="assets/images/icones/humidite.svg" alt=""> Humidité <span class="valeur">—</span></h2>
-      <div class="graphique"><!-- barre + seuils 0 % / valeur / 25 % : js/graphiques/barre-humidite.js --></div>
-    </section>
+    <!-- Grille des mesures -->
+    <div class="grille-mesures" aria-busy="true">
+      <section class="carte-mesure" id="humidite" data-metric="soil_moisture">
+        <h2>
+          <img class="icone" src="assets/images/icones/humidite.svg" alt="" aria-hidden="true" width="24" height="24">
+          <span>Humidité</span>
+          <span class="valeur" aria-live="polite">—</span>
+        </h2>
+        <div class="graphique" role="img" aria-label="Graphique de l'humidité du sol"></div>
+      </section>
 
-    <section class="carte-mesure" id="temperature" data-metric="soil_temperature">
-      <h2><img class="icone" src="assets/images/icones/temperature.svg" alt=""> Température <span class="valeur">—</span></h2>
-      <div class="graphique"><!-- jauge demi-cercle : js/graphiques/jauge-temperature.js --></div>
-    </section>
+      <section class="carte-mesure" id="temperature" data-metric="soil_temperature">
+        <h2>
+          <img class="icone" src="assets/images/icones/temperature.svg" alt="" aria-hidden="true" width="24" height="24">
+          <span>Température</span>
+          <span class="valeur" aria-live="polite">—</span>
+        </h2>
+        <div class="graphique" role="img" aria-label="Jauge de la température du sol"></div>
+      </section>
 
-    <section class="carte-mesure" id="conductivite" data-metric="soil_EC">
-      <h2><img class="icone" src="assets/images/icones/conductivite.svg" alt=""> Conductivité <span class="valeur">—</span></h2>
-      <div class="graphique"><!-- courbe j1 → j7 : js/graphiques/courbe.js --></div>
-    </section>
+      <section class="carte-mesure" id="conductivite" data-metric="soil_EC">
+        <h2>
+          <img class="icone" src="assets/images/icones/conductivite.svg" alt="" aria-hidden="true" width="24" height="24">
+          <span>Conductivité</span>
+          <span class="valeur" aria-live="polite">—</span>
+        </h2>
+        <div class="graphique" role="img" aria-label="Courbe de conductivité sur 7 jours"></div>
+      </section>
 
-    <section class="carte-mesure" id="conductivite-eau" data-metric="soil_pore_EC">
-      <h2><img class="icone" src="assets/images/icones/conductivite-eau.svg" alt=""> Conductivité de l'eau <span class="valeur">—</span></h2>
-      <div class="graphique"><!-- courbe j1 → j7 : js/graphiques/courbe.js --></div>
-    </section>
+      <section class="carte-mesure" id="conductivite-eau" data-metric="soil_pore_EC">
+        <h2>
+          <img class="icone" src="assets/images/icones/conductivite-eau.svg" alt="" aria-hidden="true" width="24" height="24">
+          <span>Conductivité de l'eau</span>
+          <span class="valeur" aria-live="polite">—</span>
+        </h2>
+        <div class="graphique" role="img" aria-label="Courbe de conductivité de l'eau sur 7 jours"></div>
+      </section>
 
-    <section class="carte-mesure" id="permittivite" data-metric="epsilon">
-      <h2><img class="icone" src="assets/images/icones/permittivite.svg" alt=""> Permittivité diélectrique <span class="valeur">—</span></h2>
-      <div class="graphique"><!-- courbe : js/graphiques/courbe.js --></div>
-    </section>
+      <section class="carte-mesure" id="permittivite" data-metric="epsilon">
+        <h2>
+          <img class="icone" src="assets/images/icones/permittivite.svg" alt="" aria-hidden="true" width="24" height="24">
+          <span>Permittivité diélectrique</span>
+          <span class="valeur" aria-live="polite">—</span>
+        </h2>
+        <div class="graphique" role="img" aria-label="Courbe de permittivité diélectrique"></div>
+      </section>
+    </div>
   </main>
 
-  <!-- 2e bouton AR en bas de page (maquette), pour ne pas remonter après avoir lu les cartes -->
-  <a class="bouton bouton-ar bouton-ar-bas" href="ar.html">Réalité Augmentée</a>
+  <!-- Pied de page pour l'action secondaire -->
+  <footer class="pied-dashboard">
+    <a class="bouton bouton-ar bouton-ar-bas" href="ar.html">Réalité Augmentée</a>
+  </footer>
 
-  <!-- Scripts : API, outils partagés, graphiques, puis la logique de la page -->
-  <script src="config_API.js"></script>
-  <script src="js/donnees.js"></script>
-  <script src="js/composants.js"></script>
-  <script src="js/graphiques/barre-humidite.js"></script>
-  <script src="js/graphiques/jauge-temperature.js"></script>
-  <script src="js/graphiques/courbe.js"></script>
-  <script src="dashboard.js"></script>
+  <!-- Scripts avec 'defer' : téléchargés en parallèle sans bloquer l'affichage, exécutés dans l'ordre -->
+  <script src="config_API.js" defer></script>
+  <script src="js/donnees.js" defer></script>
+  <script src="js/composants.js" defer></script>
+  <script src="js/graphiques/barre-humidite.js" defer></script>
+  <script src="js/graphiques/jauge-temperature.js" defer></script>
+  <script src="js/graphiques/courbe.js" defer></script>
+  <script src="dashboard.js" defer></script>
 </body>
 </html>

@@ -2,6 +2,12 @@
    Un seul site : mêmes éléments sur téléphone et ordinateur, seule la mise en page change (css/desktop.css).
    Dépend de css/variables.css */
 
+/* ---------- Police du site (Bricolage Grotesque, voir css/variables.css) ---------- */
+body { font-family: var(--police-texte); }
+h1, h2, h3 { font-family: var(--police-titre); }
+/* Les boutons et champs de formulaire n'héritent pas de la police tout seuls */
+button, input, select, textarea { font-family: inherit; }
+
 /* ---------- Logo G.C (lien vers l'accueil) ---------- */
 .logo { }
 

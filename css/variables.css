@@ -1,5 +1,26 @@
 /* Tokens de la maquette Figma (couleurs relevées sur les captures : à ajuster avec les valeurs exactes du Figma)
-   À charger en premier, après style.css. Utilisé par toutes les pages. */
+   À charger en premier. Utilisé par toutes les pages. */
+
+/* Police du site : Bricolage Grotesque, rangée dans assets/fonts/static (chemin depuis css/, d'où le ../).
+   Un @font-face par graisse, même nom de famille : le navigateur choisit le fichier selon font-weight
+   et ne télécharge que les graisses vraiment utilisées. font-display: swap = le texte s'affiche tout de suite */
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-weight: 400; font-display: swap;
+  src: url('../assets/fonts/static/BricolageGrotesque-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-weight: 600; font-display: swap;
+  src: url('../assets/fonts/static/BricolageGrotesque-SemiBold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-weight: 700; font-display: swap; /* bold */
+  src: url('../assets/fonts/static/BricolageGrotesque-Bold.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-weight: 800; font-display: swap; /* la plus grasse de la police */
+  src: url('../assets/fonts/static/BricolageGrotesque-ExtraBold.ttf') format('truetype');
+}
+
 :root {
   /* Couleurs */
   --brun: #2e221c;          /* fonds sombres, boutons parcelles, cartes fleurs, dashboard mobile */
@@ -14,9 +35,9 @@
   --texte-clair: #f5efe6;   /* texte sur fond brun */
   --texte-sombre: #14201a;  /* texte sur fond clair */
 
-  /* Polices (fichiers dans assets/fonts/ ou Google Fonts) */
-  --police-titre: 'Archivo Black', system-ui, sans-serif;  /* GROUND CHECKER — à remplacer par celle du Figma */
-  --police-texte: system-ui, sans-serif;
+  /* Polices (déclarées par les @font-face ci-dessus). system-ui = secours si le fichier ne charge pas */
+  --police-titre: 'Bricolage Grotesque', system-ui, sans-serif;
+  --police-texte: 'Bricolage Grotesque', system-ui, sans-serif;
 
   /* Formes */
   --rayon: 12px;
