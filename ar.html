@@ -20,8 +20,9 @@
   <!-- defer ajouté : ar.js cherche <a-scene>, qui n'existe qu'une fois le <body> lu -->
   <script src="ar.js" defer></script>
 </head>
-<!-- La classe etat-… du body choisit l'écran affiché : etat-scan → etat-detecte → etat-donnees -->
-<body class="mode-ar etat-scan">
+<!-- La classe etat-… du body choisit l'écran affiché : etat-scan → etat-detecte → etat-donnees
+     "chargement" : le cercle tourne dans le viseur tant que MindAR se prépare (ar.js l'enlève) -->
+<body class="mode-ar etat-scan chargement">
   <div id="ar">
     <a-scene
       mindar-image="autoStart: false; uiScanning: no; maxTrack: 1"
@@ -36,17 +37,20 @@
   <!-- Ajout : lien vers le dashboard, pour relier l'AR aux 2 autres pages du site -->
   <a class="lien-informations" href="dashboard.html">Informations</a>
 
-  <!-- ÉCRAN 1 : Scan. #statut est la bulle verte du haut : ar.js change son texte -->
-  <p id="statut" class="consigne-scan">Chargement…</p>
-  <div class="viseur"><span></span><span></span><span></span><span></span></div>
-  <section class="volet-aide">
-    <h2>Qu'est-ce qu'il faut scanner ?</h2>
-    <p>Scannez le tracker correspondant à la parcelle T03</p>
-    <div class="aide-images">
-      <img class="aide-tracker" src="assets/images/ar/tracker-t03.webp" alt="Le tracker de la parcelle T03">
-      <img class="aide-telephone" src="assets/images/ar/telephone.png" alt="">
-    </div>
-  </section>
+  <!-- ÉCRAN 1 : Scan. Une colonne flex : bulle en haut, viseur au milieu, volet en bas -->
+  <div class="ecran-scan">
+    <!-- #statut est la bulle verte : ar.js change son texte -->
+    <p id="statut" class="consigne-scan">Chargement…</p>
+    <div class="viseur"><span></span><span></span><span></span><span></span></div>
+    <section class="volet-aide">
+      <h2>Qu'est-ce qu'il faut scanner ?</h2>
+      <p>Scannez le tracker correspondant à la parcelle T03</p>
+      <div class="aide-images">
+        <img class="aide-tracker" src="assets/images/ar/tracker-t03.webp" alt="Le tracker de la parcelle T03">
+        <img class="aide-telephone" src="assets/images/ar/telephone.png" alt="">
+      </div>
+    </section>
+  </div>
 
   <!-- ÉCRANS 2 et 3 : tout est EN 3D, accroché au tracker (panneau, cadre, bulles) : voir ar.js -->
 

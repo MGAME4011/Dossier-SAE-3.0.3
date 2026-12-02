@@ -148,10 +148,19 @@ function trackerPerdu(cible) {
   changerEtat('scan');                                                        // retour écran 1
 }
 
+// Le cercle de chargement du viseur (classe "chargement" du body) s'arrête
+// quand MindAR est prêt à scanner… ou s'il y a une erreur
+function finChargement() {
+  document.body.classList.remove('chargement');
+}
+scene.addEventListener('arReady', finChargement);
+
 scene.addEventListener('arError', () => {
+  finChargement();
   statut.textContent = 'Caméra inaccessible : autorisez-la et vérifiez que la page est en HTTPS.';
 });
 
 demarrerAR().catch((erreur) => {
+  finChargement();
   statut.textContent = 'Erreur : ' + erreur.message;
 });
