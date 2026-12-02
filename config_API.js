@@ -4,10 +4,10 @@ const MON_TRACKER = 't03-sud-centre'; // le slug du tracker de votre groupe
 const PACK = 'jardin';     // le pack qui réunit les trackers du jardin
 
 async function lireApi(chemin) {
-  const reponse = await fetch(API + chemin);
-  if (!reponse.ok) throw new Error(chemin + ' a répondu ' + reponse.status);
-  const json = await reponse.json();
-  return json.data;
+  const reponse = await fetch(API + chemin);   // envoie la requête
+  if (!reponse.ok) throw new Error(chemin + ' a répondu ' + reponse.status); // stoppe en cas d'erreur (404, 500…)
+  const json = await reponse.json();           // transforme le texte en objet JS
+  return json.data;                            // les données utiles sont dans "data"
 }
 
 // Permet de lire l'API correspond aux plantes (pas encore d'exploiter leur données)

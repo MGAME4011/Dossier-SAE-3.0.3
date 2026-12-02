@@ -3,20 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ground Scanner</title>
+  <title>Groundchecker</title>
   <link rel="stylesheet" href="style.css">
   <!-- Ajouts : styles de la maquette (communs, accueil, puis mise en page grand écran en dernier) -->
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/commun.css">
   <link rel="stylesheet" href="css/accueil.css">
   <link rel="stylesheet" href="css/desktop.css">
-  <script src="config_API.js"></script>
-  <!-- dashboard.js sert maintenant à dashboard.html : il est vide pour l'instant, donc sans effet ici -->
-  <script src="dashboard.js"></script>
-  <!-- Ajouts : outils partagés + logique de l'accueil (defer = exécutés une fois la page lue) -->
-  <script src="js/donnees.js" defer></script>
-  <script src="js/composants.js" defer></script>
-  <script src="accueil.js" defer></script>
 </head>
 <!-- Maquette : "Écran d'accueil" (même page sur téléphone et ordinateur) -->
 <body class="dashboard page-accueil">
@@ -32,6 +25,10 @@
 
   <!-- Ajouts : contenu de l'écran d'accueil -->
   <main>
+    <!-- Les données s'affichent ici -->
+    <!-- (zone de la "tentative" : un seul <main> par page, donc c'est un <div> rempli par dashboard.js) -->
+    <div id="donnees" class="grille">Chargement…</div>
+
     <!-- Grille T01 → T10 (T03 en surbrillance) : remplie par accueil.js -->
     <div class="grille-parcelles" id="parcelles"></div>
 
@@ -42,5 +39,14 @@
       <a class="bouton bouton-informations" href="dashboard.html">Informations de la parcelle</a>
     </section>
   </main>
+
+  <!-- Les scripts, dans cet ordre (en bas de page : le HTML est déjà lu quand ils s'exécutent).
+       Chaque fichier n'est chargé qu'une fois : config_API.js en double donnerait
+       "Identifier 'API' has already been declared". -->
+  <script src="config_API.js"></script>
+  <script src="js/donnees.js"></script>
+  <script src="js/composants.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="accueil.js"></script>
 </body>
 </html>
