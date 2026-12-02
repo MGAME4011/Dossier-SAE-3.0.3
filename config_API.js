@@ -10,7 +10,7 @@ async function lireApi(chemin) {
   return json.data;                            // les données utiles sont dans "data"
 }
 
-// Permet de lire l'API correspond aux plantes (pas encore d'exploiter leur données)
+// Permet de lire l'API qui correspond aux plantes (ne permet pas encore d'exploiter leurs données)
 function lirePlants(plants) {
   return Promise.all(plants.map((plant) => lireApi('/plants/' + plant.code)));
 }
