@@ -1,5 +1,6 @@
 // Courbe "Évolution" du dashboard (Chart.js, type "line"), utilisée pour 3 tuiles :
-//   Conductivité, Conductivité de l'eau (jaune) et Permittivité diélectrique (saumon)
+//   Conductivité, Conductivité de l'eau et Permittivité diélectrique.
+//   La couleur de la courbe = l'état de la dernière mesure (vert, jaune ou rouge), choisie par dashboard.js
 // Inspirée des applis Santé, Bourse et des applis de plantes :
 //   - une courbe douce, avec un dégradé de couleur en dessous ;
 //   - un seul rond, sur la DERNIÈRE valeur (la plus récente) : on voit tout de suite où on en est ;
@@ -10,7 +11,7 @@
 // La période (24 h, 7 jours ou 30 jours) est choisie avec les onglets du dashboard.
 // Mobile + desktop. Utilisé par dashboard.js. Chart.js doit être chargé avant (dashboard.html).
 
-// points : [{ t: date, v: valeur }, …] ; couleur : ex. '#f4d35e' ; unite : ex. 'mS/cm'
+// points : [{ t: date, v: valeur }, …] ; couleur : ex. '#a9cf6e' (vert) ; unite : ex. 'mS/cm'
 // periode : 'jour', 'semaine' ou 'mois'
 function dessinerEvolution(conteneur, points, couleur, unite, periode) {
   const toile = conteneur.querySelector('canvas');

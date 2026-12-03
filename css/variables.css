@@ -26,7 +26,7 @@
   --brun: #2e221c;          /* fonds sombres, boutons parcelles, cartes fleurs, dashboard mobile */
   --brun-clair: #3d2e26;    /* cartes du dashboard sur fond --brun (un peu plus clair pour les détacher) */
   --anis: #c9d84e;          /* bas de l'accueil, fond du dashboard desktop, logo */
-  --creme: #eef1e8;         /* haut de l'accueil */
+  --creme: #edf1e8;         /* haut de l'accueil, en-tête du dashboard, titres et icônes des tuiles du dashboard */
   --vert: #216b52;          /* boutons "Informations de la parcelle" / "Réalité Augmentée" */
   --saumon: #e07a6f;        /* parcelle active (T03), permittivité, seuil bas */
   --jaune: #f4d35e;         /* conductivité, noms des fleurs */

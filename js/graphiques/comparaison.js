@@ -1,13 +1,14 @@
 // Tuile "Cette semaine" du dashboard : l'humidité de cette semaine contre celle de la semaine dernière
 // (Chart.js, type "line" avec 2 courbes) :
-//   - cette semaine : trait plein orange (la couleur de l'humidité), dégradé dessous, rond sur aujourd'hui ;
+//   - cette semaine : trait plein de la couleur de son état (vert, jaune ou rouge), dégradé dessous, rond sur aujourd'hui ;
 //   - la semaine dernière : pointillés crème pâles, juste pour comparer.
 // Trait plein / pointillés : on reconnaît les 2 courbes même sans voir les couleurs (daltonisme).
 // La légende est en HTML au-dessus du graphique (les 2 moyennes, avec le même petit trait).
 // Mobile + desktop. Utilisé par dashboard.js. Chart.js doit être chargé avant (dashboard.html).
 
 // avant, maintenant : 7 points chacun [{ t: date, v: valeur }, …]
-function dessinerComparaison(conteneur, avant, maintenant) {
+// couleur : la couleur de l'état de cette semaine, ex. '#a9cf6e' (vert : bien), donnée par dashboard.js
+function dessinerComparaison(conteneur, avant, maintenant, couleur) {
   const toile = conteneur.querySelector('canvas');
 
   // dashboard.js redessine à chaque nouvelle mesure : on efface d'abord l'ancien graphique
@@ -34,11 +35,12 @@ function dessinerComparaison(conteneur, avant, maintenant) {
     valeursAvant.push(point.v);
   }
 
-  // Le dégradé orange sous la courbe de cette semaine (comme dans js/graphiques/evolution.js)
+  // Le dégradé sous la courbe de cette semaine (comme dans js/graphiques/evolution.js)
+  // ("55" ajouté à la fin d'une couleur = un tiers opaque, "00" = transparent)
   const hauteur = conteneur.clientHeight;
   const degrade = toile.getContext('2d').createLinearGradient(0, 0, 0, hauteur);
-  degrade.addColorStop(0, '#f0a86855');
-  degrade.addColorStop(1, '#f0a86800');
+  degrade.addColorStop(0, couleur + '55');
+  degrade.addColorStop(1, couleur + '00');
 
   // Cadrage vertical : 20 % autour de la moyenne des 2 semaines (moyenne : js/donnees.js)
   const milieu = (moyenne(avant) + moyenne(maintenant)) / 2;
@@ -52,13 +54,13 @@ function dessinerComparaison(conteneur, avant, maintenant) {
         {
           label: 'Cette semaine',
           data: valeursMaintenant,
-          borderColor: '#f0a868',               // --orange
+          borderColor: couleur,                 // vert, jaune ou rouge
           borderWidth: 3,
           fill: 'start',
           backgroundColor: degrade,
           cubicInterpolationMode: 'monotone',   // courbe douce
           pointRadius: ronds,
-          pointBackgroundColor: '#f0a868',
+          pointBackgroundColor: couleur,
           pointBorderColor: '#3d2e26',          // --brun-clair : un anneau autour du rond
           pointBorderWidth: 2,
           pointHoverRadius: 6,

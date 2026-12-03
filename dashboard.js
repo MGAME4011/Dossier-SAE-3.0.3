@@ -11,13 +11,27 @@ const statutDonnees = document.querySelector('#statut-donnees');  // dashboard.h
 const tuilesMesures = document.querySelectorAll('.tuile-mesure'); // dashboard.html : les tuiles avec un gros chiffre
 const onglets = document.querySelectorAll('.onglet');             // dashboard.html : 24 h / 7 jours / 30 jours
 
-// Les 3 tuiles "Évolution" : la grandeur de l'API, la tuile, son nom, la couleur de la courbe
-// (mêmes couleurs que css/variables.css : Chart.js ne sait pas lire les variables CSS) et l'unité
+// Les 3 tuiles "Évolution" : la grandeur de l'API, la tuile, son nom et l'unité
+// (la couleur de la courbe dépend de l'état de la mesure : voir dessinerHistoriques)
 const HISTORIQUES = [
-  { sensor: 'soil_EC',      id: 'conductivite',     nom: 'Conductivité',          couleur: '#f4d35e', unite: 'mS/cm' }, // --jaune
-  { sensor: 'soil_pore_EC', id: 'conductivite-eau', nom: "Conductivité de l'eau", couleur: '#f4d35e', unite: 'mS/cm' }, // --jaune
-  { sensor: 'epsilon',      id: 'permittivite',     nom: 'Permittivité',          couleur: '#e07a6f', unite: '' },      // --saumon (sans unité)
+  { sensor: 'soil_EC',      id: 'conductivite',     nom: 'Conductivité',          unite: 'mS/cm' },
+  { sensor: 'soil_pore_EC', id: 'conductivite-eau', nom: "Conductivité de l'eau", unite: 'mS/cm' },
+  { sensor: 'epsilon',      id: 'permittivite',     nom: 'Permittivité',          unite: '' },      // sans unité
 ];
+
+// Les limites de chaque grandeur, pour savoir si la mesure est "bien" (vert), "bof" (jaune) ou "critique" (rouge).
+// Voir etatMesure dans js/donnees.js : entre bas et haut = bien, jusqu'à tresBas / tresHaut = bof, au-delà = critique.
+// L'humidité et la température sont ajoutées plus bas avec les valeurs de l'API (afficherTableauDeBord).
+// Les 3 autres : l'API ne donne pas de limites, ce sont des repères approximatifs (à ajuster si besoin)
+const LIMITES = {
+  // Les sels de l'eau du sol (mS/cm). Repère des sols : moins de 2 mS/cm = sol non salé.
+  // L'eau du sol contient environ 2 fois plus de sel que ce repère : bien sous 4, critique au-dessus de 8
+  soil_pore_EC: { tresBas: 0, bas: 0, haut: 4, tresHaut: 8 },
+  // La conductivité de la terre entière (mS/cm) : toujours plus basse que celle de son eau
+  soil_EC:      { tresBas: 0, bas: 0, haut: 2, tresHaut: 4 },
+  // La permittivité suit l'eau du sol : 4 à 13 ≈ 5 à 25 % d'humidité (la zone idéale de l'humidité)
+  epsilon:      { tresBas: 3, bas: 4, haut: 13, tresHaut: 16 },
+};
 
 // Ce que l'API doit renvoyer pour chaque onglet (voir lireHistorique dans js/donnees.js)
 // et le nom court de la période (dans la phrase lue par les lecteurs d'écran)
@@ -53,10 +67,17 @@ async function afficherTableauDeBord() {
       // API : GET /species/{slug} → care.soil_temperature_c = { min: 3, max: 35 }
       const espece = await lireApi('/species/' + plante.species.slug);
 
+      // Les limites de l'humidité et de la température : la zone idéale vient de l'API,
+      // et au-delà de quelques points en plus ou en moins, c'est critique
+      const humidite = plante.soil_status;                  // { min: 5, max: 25, … } (en %)
+      const temperature = espece.care.soil_temperature_c;   // { min: 3, max: 35 } (en °C)
+      LIMITES.soil_moisture = { tresBas: humidite.min - 2, bas: humidite.min, haut: humidite.max, tresHaut: humidite.max + 5 };
+      LIMITES.soil_temperature = { tresBas: temperature.min - 3, bas: temperature.min, haut: temperature.max, tresHaut: temperature.max + 5 };
+
       afficherValeurs(plante);
       await preparerChartJs();
       afficherQualite(plante);
-      afficherMesuresActuelles(plante, espece.care.soil_temperature_c);
+      afficherMesuresActuelles(plante);
       await afficherComparaison();
       await dessinerHistoriques();
       document.querySelector('.grille-mesures').setAttribute('aria-busy', 'false'); // chargement fini
@@ -75,11 +96,18 @@ async function afficherTableauDeBord() {
   }
 }
 
-// La dernière valeur de chaque grandeur, en gros sous le titre de sa tuile (data-metric = la clé "sensor" de l'API)
+// La dernière valeur de chaque grandeur, en gros sous le titre de sa tuile (data-metric = la clé "sensor" de l'API),
+// et l'état de la mesure sur la tuile (data-etat) : le CSS colore le chiffre en vert, jaune ou rouge
 function afficherValeurs(plante) {
   for (const tuile of tuilesMesures) {
     const mesure = plante.latest.find((m) => m.sensor === tuile.dataset.metric);
-    tuile.querySelector('.valeur').textContent = formater(mesure).replace('.', ','); // 15.2 % → 15,2 %
+    if (!mesure || mesure.v === null) continue; // pas de mesure : on laisse le "—"
+
+    // Le nombre et l'unité dans 2 balises : l'unité est écrite plus petite (CSS .unite)
+    tuile.querySelector('.nombre').textContent = String(mesure.v).replace('.', ','); // 15.2 → "15,2"
+    tuile.querySelector('.unite').textContent = mesure.unit || '';                   // "%", "mS/cm" (rien pour la permittivité)
+
+    tuile.dataset.etat = etatMesure(mesure.v, LIMITES[tuile.dataset.metric]); // "bien", "bof" ou "critique"
   }
 }
 
@@ -114,38 +142,31 @@ async function preparerChartJs() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
 }
 
-// Les mots de l'API (soil_status.state) traduits en état pour la couleur des tuiles (css/dashboard.css) :
-// ok → "bien" (vert), dry = sec → "bas" (saumon), wet = trop humide → "haut" (orange)
-const ETATS_SOL = { ok: 'bien', dry: 'bas', wet: 'haut' };
-
 // Tuile "Qualité du sol" : le verdict (comme en AR) + le schéma en 3 zones
-// (le gros chiffre, l'humidité exacte, est déjà écrit par afficherValeurs)
+// (le gros chiffre, l'humidité exacte, et sa couleur sont déjà faits par afficherValeurs)
 function afficherQualite(plante) {
   const etatSol = plante.soil_status; // { state: 'ok', moisture: 15.2, min: 5, max: 25, … }
   document.querySelector('#qualite-titre').textContent = messageSol(etatSol).titre; // js/donnees.js : "Le sol va bien"
-
-  // Les tuiles Qualité du sol et Humidité prennent la couleur de l'état du sol
-  // (le gros chiffre, et "Le sol va bien") : vert si ça va, saumon si c'est sec, orange si c'est trop humide
-  document.querySelector('#qualite').dataset.etat = ETATS_SOL[etatSol.state];
-  document.querySelector('#humidite').dataset.etat = ETATS_SOL[etatSol.state];
-
-  dessinerQualiteSol(document.querySelector('#qualite .schema-qualite'), etatSol); // js/graphiques/qualite-sol.js
+  // Le schéma prend les mêmes limites que la couleur du chiffre : rouge, jaune, vert (js/graphiques/qualite-sol.js)
+  dessinerQualiteSol(document.querySelector('#qualite .schema-qualite'), etatSol, LIMITES.soil_moisture);
 }
 
-// L'heure de la dernière mesure, l'humidité (3 lignes) et la température (jauge + indicateur)
-// temperatureIdeale = la température du sol qui convient à la plante : { min: 3, max: 35 }
-function afficherMesuresActuelles(plante, temperatureIdeale) {
+// L'heure de la dernière mesure, l'humidité (3 lignes) et la température (jauge)
+function afficherMesuresActuelles(plante) {
   const date = new Date(plante.soil_status.measured_at);
   document.querySelector('#mise-a-jour').textContent =
     'Dernière mesure à ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); // "09:42"
 
+  // La ligne de l'humidité actuelle prend la couleur de son état (data-etat, mis par afficherValeurs)
   const humidite = plante.latest.find((m) => m.sensor === 'soil_moisture');
+  const couleurHumidite = COULEURS_ETAT[document.querySelector('#humidite').dataset.etat];
   dessinerBarreHumidite(document.querySelector('#humidite .graphique'),
-    humidite.v, plante.soil_status.min, plante.soil_status.max);
+    humidite.v, plante.soil_status.min, plante.soil_status.max, couleurHumidite);
 
+  // La jauge est coupée en zones avec les limites de la plante (rouge, jaune, vert : comme le gros chiffre)
   const temperature = plante.latest.find((m) => m.sensor === 'soil_temperature');
   dessinerJaugeTemperature(document.querySelector('#temperature .graphique'),
-    temperature.v, temperatureIdeale.min, temperatureIdeale.max);
+    temperature.v, LIMITES.soil_temperature);
 }
 
 // Les 3 courbes "Évolution", sur la période de l'onglet choisi
@@ -161,8 +182,13 @@ async function dessinerHistoriques() {
     // c'est le nouveau clic qui dessine (sinon les tuiles mélangeraient 2 périodes)
     if (PERIODES[periode] !== reglage) return;
 
-    const graphique = document.querySelector('#' + historique.id + ' .graphique');
-    dessinerEvolution(graphique, points, historique.couleur, historique.unite, periode); // js/graphiques/evolution.js
+    // La courbe prend la couleur de l'état de la dernière mesure (data-etat, mis par afficherValeurs) :
+    // vert, jaune ou rouge. Crème s'il n'y a pas encore de mesure
+    const tuile = document.querySelector('#' + historique.id);
+    const couleur = COULEURS_ETAT[tuile.dataset.etat] || '#f5efe6';
+
+    const graphique = tuile.querySelector('.graphique');
+    dessinerEvolution(graphique, points, couleur, historique.unite, periode); // js/graphiques/evolution.js
 
     // Pour les lecteurs d'écran (qui ne "voient" pas le canvas) : une phrase qui résume la courbe.
     // Math.min(...valeurs) = la plus petite valeur du tableau (les "..." étalent le tableau)
@@ -194,10 +220,13 @@ async function afficherComparaison() {
   if (moyenneMaintenant < moyenneAvant - 0.5) titre = 'Sol plus sec que la semaine dernière';
 
   document.querySelector('#comparaison-titre').textContent = titre;
-  document.querySelector('#moyenne-avant').textContent = enTexte(moyenneAvant) + ' %';
-  document.querySelector('#moyenne-maintenant').textContent = enTexte(moyenneMaintenant) + ' %';
+  document.querySelector('#moyenne-avant').textContent = enTexte(moyenneAvant);         // le "%" est dans le HTML
+  document.querySelector('#moyenne-maintenant').textContent = enTexte(moyenneMaintenant);
 
-  dessinerComparaison(document.querySelector('#comparaison .graphique'), avant, maintenant); // js/graphiques/comparaison.js
+  // La moyenne de cette semaine et sa courbe prennent la couleur de son état (avec les limites de l'humidité)
+  const tuile = document.querySelector('#comparaison');
+  tuile.dataset.etat = etatMesure(moyenneMaintenant, LIMITES.soil_moisture);
+  dessinerComparaison(tuile.querySelector('.graphique'), avant, maintenant, COULEURS_ETAT[tuile.dataset.etat]); // js/graphiques/comparaison.js
 }
 
 // Clic sur un onglet : on le marque comme choisi, puis on redessine les 3 courbes

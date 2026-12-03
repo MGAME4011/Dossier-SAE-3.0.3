@@ -75,3 +75,24 @@ function messageSol(soilStatus) {
   if (soilStatus.state === 'wet') return { titre: 'Le sol est trop humide', conseil: "Inutile d'arroser pour l'instant." };
   return { titre: 'Le sol va bien', conseil: "Il faut continuer de l'entretenir !" };
 }
+
+// L'état d'une mesure : "bien", "bof" ou "critique". Utilisé par dashboard.js pour la couleur des tuiles.
+// limites = 4 nombres, du plus bas au plus haut : { tresBas, bas, haut, tresHaut }
+//
+//    critique  |   bof   |      bien      |   bof   |  critique
+//           tresBas     bas              haut     tresHaut
+//
+// Ex. humidité { tresBas: 3, bas: 5, haut: 25, tresHaut: 30 } : 15 % → "bien", 4 % → "bof", 1 % → "critique"
+function etatMesure(valeur, limites) {
+  if (valeur < limites.tresBas || valeur > limites.tresHaut) return 'critique'; // très loin de la zone idéale
+  if (valeur < limites.bas || valeur > limites.haut) return 'bof';              // un peu en dehors
+  return 'bien';                                                                  // dans la zone idéale
+}
+
+// La couleur de chaque état, pour les graphiques (Chart.js ne sait pas lire les variables CSS) :
+// les mêmes couleurs que css/dashboard.css (--vert-clair, --jaune, --saumon)
+const COULEURS_ETAT = {
+  bien: '#a9cf6e',     // vert
+  bof: '#f4d35e',      // jaune
+  critique: '#e07a6f', // rouge (le saumon de la maquette)
+};

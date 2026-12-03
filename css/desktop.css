@@ -36,6 +36,12 @@
   .page-dashboard .tuile-evolution .valeur { font-size: clamp(40px, 4vw, 52px); }
   .page-dashboard .tuile-comparaison { margin-top: 24px; }
 
+  /* Les titres : 3 tuiles côte à côte, la taille suit la largeur de l'écran
+     (clamp : 2,3 % de la largeur, jamais moins de 24px ni plus de 30px), sinon "Température" dépasserait.
+     Les titres longs ("Permittivité diélectrique") passent sur 2 lignes : tous les titres ont la hauteur
+     de 2 lignes (2 × 1,2em = 2,4em) pour que les chiffres des tuiles côte à côte restent alignés */
+  .page-dashboard .titre-tuile { font-size: clamp(24px, 2.3vw, 30px); min-height: 2.4em; }
+
   /* Les 3 tuiles du haut ont la même hauteur : le schéma de la qualité descend en bas,
      aligné avec les graphiques de l'humidité et de la température (au lieu de laisser un vide) */
   .page-dashboard .schema-qualite { margin-top: auto; }
@@ -47,6 +53,7 @@
   .page-dashboard .statut-donnees { color: var(--texte-sombre); }
   .page-dashboard .onglets { background: var(--brun); }
   .page-dashboard .pied-dashboard a:focus-visible { outline-color: var(--brun); } /* contour clavier visible sur l'anis */
+
 
   /* ---------- AR : panneau et bulles moins larges que l'écran ---------- */
   .mode-ar #panneau { }

@@ -1,12 +1,13 @@
 // Graphique "Humidité" du dashboard : 3 lignes horizontales (Chart.js, type "line")
-//   max    (pointillés verts)  = haut de la plage idéale (soil_status.max, ex. 25 %)
-//   valeur (trait orange)      = humidité actuelle
-//   min    (pointillés saumon) = seuil "sol sec" (soil_status.min, ex. 5 %)
-// Les 3 nombres de l'axe sont écrits en gros, chacun de la couleur de sa ligne :
-// on sait tout de suite quel nombre va avec quelle ligne, sans légende.
+//   max    (pointillés crème) = haut de la plage idéale (soil_status.max, ex. 25 %)
+//   valeur (trait épais)      = humidité actuelle, de la couleur de son état : vert (bien), jaune (bof), rouge (critique)
+//   min    (pointillés crème) = seuil "sol sec" (soil_status.min, ex. 5 %)
+// Seule la ligne de l'humidité actuelle est en couleur : la couleur dit tout de suite si ça va.
+// Les 3 nombres de l'axe sont écrits en gros, à côté de leur ligne : pas besoin de légende.
 // Mobile + desktop. Utilisé par dashboard.js. Chart.js doit être chargé avant (dashboard.html).
 
-function dessinerBarreHumidite(conteneur, valeur, min, max) {
+// couleur : la couleur de l'état de l'humidité, ex. '#a9cf6e' (vert), donnée par dashboard.js
+function dessinerBarreHumidite(conteneur, valeur, min, max, couleur) {
   const toile = conteneur.querySelector('canvas');
 
   // dashboard.js redessine toutes les minutes : on efface d'abord l'ancien graphique,
@@ -14,15 +15,17 @@ function dessinerBarreHumidite(conteneur, valeur, min, max) {
   const ancien = Chart.getChart(toile);
   if (ancien) ancien.destroy();
 
+  const pale = '#f5efe680'; // --texte-clair à moitié transparent ("80") : pour les 2 limites
+
   new Chart(toile, {
     type: 'line',
     data: {
       // 2 points (à gauche et à droite) avec la même valeur = une ligne horizontale
       labels: ['', ''],
       datasets: [
-        { data: [max, max], borderColor: '#a9cf6e', borderDash: [6, 6] },        // --vert-clair, en pointillés
-        { data: [valeur, valeur], borderColor: '#f0a868', borderWidth: 4 },      // --orange, plus épais
-        { data: [min, min], borderColor: '#e07a6f', borderDash: [6, 6] },        // --saumon, en pointillés
+        { data: [max, max], borderColor: pale, borderDash: [6, 6] },             // en pointillés
+        { data: [valeur, valeur], borderColor: couleur, borderWidth: 4 },        // la couleur de l'état, plus épais
+        { data: [min, min], borderColor: pale, borderDash: [6, 6] },             // en pointillés
       ],
     },
     options: {
@@ -44,9 +47,8 @@ function dessinerBarreHumidite(conteneur, valeur, min, max) {
             font: { size: Chart.defaults.font.size + 2, weight: 800 },
             // chaque nombre de la couleur de sa ligne
             color: (contexte) => {
-              if (contexte.tick.value === valeur) return '#f0a868'; // --orange : l'humidité actuelle
-              if (contexte.tick.value === max) return '#a9cf6e';    // --vert-clair : le maximum conseillé
-              return '#e07a6f';                                     // --saumon : le minimum conseillé
+              if (contexte.tick.value === valeur) return couleur; // l'humidité actuelle : la couleur de son état
+              return pale;                                        // les 2 limites : crème pâle
             },
             // "15.2" s'écrit "15,2 %" (virgule à la française)
             callback: (nombre) => String(nombre).replace('.', ',') + ' %',

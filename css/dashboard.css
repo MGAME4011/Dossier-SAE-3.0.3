@@ -67,20 +67,67 @@
   background: var(--brun-clair);
   transition: opacity .3s;
 }
+/* La ligne du haut de la tuile : le titre à gauche, le bouton d'aide "?" tout à droite
+   (justify-content: space-between = le 1er élément au début, le dernier à la fin, l'espace entre les deux).
+   position: relative = repère pour placer la bulle d'aide juste en dessous */
+.entete-tuile {
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+}
 .titre-tuile {
   display: flex; align-items: center; gap: 12px;
   margin: 0;
-  font-size: 20px; font-weight: 700;
+  font-size: 28px; font-weight: 700; line-height: 1.2;
+  color: var(--creme); /* #EDF1E8 : la même couleur que l'icône */
 }
-/* L'icône, dans un petit rond pâle */
+/* L'icône du titre : les mêmes fichiers que l'AR (assets/icons, la liste est dans ar.js).
+   Les fichiers SVG sont noirs. Comme en AR, on garde seulement leur FORME et on la remplit de crème :
+   mask = un pochoir. Le fond crème (background) ne se voit qu'à travers la forme de l'icône.
+   Crème et pas en couleur : sur le dashboard, la couleur est réservée à l'état (vert, jaune, rouge).
+   Toutes les icônes ont la même taille : dans chaque fichier SVG, le viewBox (la zone visible du dessin)
+   est un carré recadré au plus près du dessin, sans marge vide autour */
 .icone {
-  display: flex; align-items: center; justify-content: center; /* l'emoji au centre du rond */
-  flex-shrink: 0; /* le rond ne s'écrase pas quand le titre est long */
-  width: 40px; height: 40px;
-  border-radius: 50%;
-  background: #f5efe614;
-  font-size: 20px;
+  flex-shrink: 0; /* l'icône ne s'écrase pas quand le titre est long */
+  width: 34px; height: 34px;
+  background: var(--creme); /* #EDF1E8 : la même couleur que le titre */
+  -webkit-mask: var(--image) center / contain no-repeat; /* -webkit- : pour les anciens Safari (iPhone) */
+  mask: var(--image) center / contain no-repeat;         /* contain = l'icône entière, sans la déformer */
 }
+/* Le fichier de chaque icône (chemin depuis le dossier css/, d'où le ../) */
+.icone-qualite          { --image: url('../assets/icons/at-icons--ground.svg'); }            /* comme en AR */
+.icone-humidite         { --image: url('../assets/icons/uix-solid--rain-drop.svg'); }        /* comme en AR */
+.icone-temperature      { --image: url('../assets/icons/healthicons--thermometer.svg'); }    /* comme en AR */
+.icone-conductivite     { --image: url('../assets/icons/energy-icons--wave-20-bold.svg'); }  /* comme en AR */
+.icone-conductivite-eau { --image: url('../assets/icons/icone_conductivite.svg'); }          /* comme en AR */
+.icone-permittivite     { --image: url('../assets/icons/garden--lightning-bolt-fill-20.svg'); } /* pas en AR : l'éclair = une mesure électrique */
+.icone-semaine          { --image: url('../assets/icons/agenda.svg'); }                      /* pas en AR : un agenda = la semaine */
+
+/* ---------- L'aide : le "?" vert, et la bulle qui explique la mesure quand on passe la souris dessus ----------
+   Pas de JS : la bulle est cachée (display: none) et s'affiche quand la souris est sur le "?" (:hover)
+   ou quand le "?" est sélectionné au clavier ou touché au doigt (:focus-within) */
+.bouton-aide {
+  display: flex; flex-shrink: 0;
+  padding: 8px;          /* une zone de 44px autour de l'icône de 28px : facile à toucher au doigt */
+  margin-right: -8px;    /* la zone déborde sur la marge de la tuile : l'icône, elle, est bien alignée à droite */
+  border: 0; border-radius: 50%;
+  background: none;
+  cursor: help;          /* la souris devient un "?" */
+}
+.bouton-aide img { width: 28px; height: 28px; }
+.bulle-aide {
+  display: none;
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; /* sous le titre, sur toute la largeur de la tuile */
+  z-index: 10;           /* par-dessus le chiffre et le graphique */
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--texte-clair); color: var(--brun);
+  font-size: 15px; font-weight: 600; line-height: 1.4;
+  box-shadow: 0 8px 24px #0000004d; /* une ombre pour la détacher de la tuile */
+}
+.bulle-aide strong { font-weight: 800; }
+.aide:hover .bulle-aide,
+.aide:focus-within .bulle-aide { display: block; }
 
 /* Le gros chiffre (comme "4,7 km" dans les applis de sport) */
 .valeur {
@@ -88,17 +135,18 @@
   font-size: 44px; font-weight: 800; line-height: 1.1;
   color: var(--couleur); /* --couleur : la couleur de l'état de la mesure, juste en dessous */
 }
+/* L'unité ("%", "mS/cm", "°C") 2 fois plus petite que le nombre : on lit d'abord le nombre */
+.unite { font-size: .5em; font-weight: 700; }
 
-/* La couleur dit si la mesure est bonne ou pas. Le JS met data-etat sur la tuile
-   (dashboard.js pour le sol, js/graphiques/jauge-temperature.js pour la température) :
-     "bien" = vert, "bas" = saumon (sol trop sec, trop froid), "haut" = orange (trop humide, trop chaud)
-   Ce sont les couleurs des zones du schéma de la qualité du sol.
-   Sans data-etat (pas encore de mesure, ou l'API ne donne pas de limites : conductivité,
-   conductivité de l'eau, permittivité), le chiffre reste crème */
-.tuile                   { --couleur: var(--texte-clair); }
-.tuile[data-etat="bien"] { --couleur: var(--vert-clair); }
-.tuile[data-etat="bas"]  { --couleur: var(--saumon); }
-.tuile[data-etat="haut"] { --couleur: var(--orange); }
+/* La couleur dit si la mesure est bonne ou pas. dashboard.js met data-etat sur la tuile
+   (avec la fonction etatMesure de js/donnees.js) :
+     "bien" = vert, "bof" = jaune (un peu en dehors de la zone idéale), "critique" = rouge (très en dehors)
+   Ces couleurs sont aussi celles des courbes (COULEURS_ETAT dans js/donnees.js).
+   Sans data-etat (pas encore de mesure), le chiffre reste crème */
+.tuile                       { --couleur: var(--texte-clair); }
+.tuile[data-etat="bien"]     { --couleur: var(--vert-clair); }
+.tuile[data-etat="bof"]      { --couleur: var(--jaune); }
+.tuile[data-etat="critique"] { --couleur: var(--saumon); }
 
 /* Le verdict en phrase : "Le sol va bien", "Sol plus sec que la semaine dernière" */
 .verdict { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.2; }
@@ -117,7 +165,8 @@
 .tuile-evolution .graphique { height: 220px; }
 .tuile-comparaison .graphique { height: 220px; }
 
-/* ---------- Température : la jauge avec son aiguille, et au centre le petit indicateur et la valeur ---------- */
+/* ---------- Température : la jauge avec son aiguille, et la valeur au centre ----------
+   Les couleurs de l'arc = les zones de la plante (rouge, jaune, vert) : js/graphiques/jauge-temperature.js */
 /* Pas plus large que 360px (sinon énorme sur ordinateur), centrée.
    width: 100% obligatoire : sinon, centrée avec margin auto, elle n'aurait plus de largeur à donner à Chart.js */
 .jauge { width: 100%; max-width: 360px; margin: auto auto 0; }
@@ -141,20 +190,6 @@
   text-align: center;
   font-size: 30px; font-weight: 800;
 }
-/* Le petit indicateur au-dessus de la valeur : "✓ Bonne", "Trop froide" ou "Trop chaude".
-   Son fond prend la couleur de l'état de la tuile (data-etat, voir plus haut) */
-.jauge-etat {
-  position: absolute; left: 50%; bottom: 48px;
-  transform: translateX(-50%); /* centré */
-  padding: 4px 12px;
-  border-radius: var(--rayon-pilule);
-  background: var(--couleur);
-  color: var(--brun);
-  font-size: 14px; font-weight: 800;
-  white-space: nowrap;
-}
-.jauge-etat:empty { display: none; }                      /* pas encore de mesure : pas de pilule vide */
-[data-etat="bien"] .jauge-etat::before { content: '✓ '; } /* une coche devant "Bonne" */
 
 /* ---------- Schéma de la qualité du sol : 3 zones de couleur + un curseur ----------
    (comme l'indice UV des applis météo ; la taille des zones et la place du curseur sont réglées
@@ -170,9 +205,12 @@
 /* La zone où est le sol (classe "active" mise par le JS) : couleur vive et nom en gras */
 .zone.active .couleur { opacity: 1; }
 .zone.active .nom { opacity: 1; font-weight: 800; }
-.zone-sec .couleur    { background: var(--saumon); }
+/* Les couleurs de l'état, comme le gros chiffre et la jauge de température : rouge, jaune, vert, jaune, rouge.
+   Sec et Trop humide ont 2 couleurs : un dégradé avec 2 couleurs au même endroit (--coupure) = une coupure nette.
+   --coupure est réglée par js/graphiques/qualite-sol.js (ex. 60 % : rouge jusqu'à 60 % de la zone, puis jaune) */
+.zone-sec .couleur    { background: linear-gradient(to right, var(--saumon) var(--coupure), var(--jaune) var(--coupure)); }
 .zone-ideal .couleur  { background: var(--vert-clair); }
-.zone-humide .couleur { background: var(--orange); }
+.zone-humide .couleur { background: linear-gradient(to right, var(--jaune) var(--coupure), var(--saumon) var(--coupure)); }
 
 /* Le curseur : un gros rond crème posé sur la barre */
 .curseur {
@@ -237,19 +275,21 @@
 .comparaison-chiffres { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 20px; }
 .comparaison-chiffres p { margin: 0; font-size: 15px; font-weight: 700; }
 .chiffre { display: block; font-size: 38px; font-weight: 800; } /* le chiffre au-dessus de son nom */
-.maintenant .chiffre { color: var(--orange); }                  /* cette semaine : couleur de l'humidité */
+.maintenant .chiffre { color: var(--couleur); }                 /* cette semaine : la couleur de son état (vert, jaune, rouge) */
 .avant .chiffre { opacity: .6; }                                /* la semaine dernière : en pâle */
 /* Le petit trait devant le nom : plein (cette semaine) ou en pointillés (semaine dernière), comme les courbes */
 .cle {
   display: inline-block;
   width: 18px; margin-right: 6px;
   vertical-align: middle;
-  border-top: 3px solid var(--orange);
+  border-top: 3px solid var(--couleur); /* de la même couleur que la courbe de cette semaine */
 }
 .cle-pointillee { border-top: 3px dashed #f5efe680; }
 
 /* ---------- Pied de page ---------- */
 .pied-dashboard { padding: 8px 16px 40px; text-align: center; }
+/* Le bouton "Réalité Augmentée" du bas : plus grand que celui de l'en-tête (texte et pilule plus gros) */
+.bouton-ar-bas { padding: 16px 40px; font-size: 22px; }
 
 /* ---------- Accessibilité ---------- */
 /* Navigation au clavier (touche Tab) : un contour bien visible autour de l'élément sélectionné */
@@ -276,7 +316,7 @@
   .valeur { font-size: 36px; }
   .chiffre { font-size: 32px; }
   .verdict { font-size: 26px; }
-  .titre-tuile { font-size: 18px; }
+  .titre-tuile { font-size: 24px; }
   .zone .nom { font-size: 14px; }
   .onglet { padding: 8px; font-size: 15px; }
 }
@@ -291,7 +331,7 @@
   /* Qualité, Évolution et Cette semaine prennent les 2 colonnes ; Humidité et Température sont côte à côte */
   #qualite, .evolution, #comparaison { grid-column: span 2; }
   .tuile { padding: 24px; min-width: 0; } /* min-width: 0 : la tuile peut rétrécir (sinon le graphique la bloque) */
-  .titre-tuile { font-size: 22px; }
+  .titre-tuile { font-size: 30px; }
   .valeur { font-size: 52px; }
   .chiffre { font-size: 44px; }
   .verdict { font-size: 36px; }
