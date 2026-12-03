@@ -14,17 +14,18 @@ const CONSIGNE = 'Capturez le tracker correspondant à votre parcelle';
 // Plus une bulle est LOIN du tracker, plus elle tremble : un petit tremblement du tracker
 // devient un grand mouvement au bout du "bras". D'où des z entre -0.5 et -0.8.
 const BULLES = [
-  { sensor: 'soil_temperature', couleur: '#AECE85', icone: 'assets/icons/healthicons--thermometer.svg',  position: '1.3 1.1 -0.5' },
-  { sensor: 'soil_moisture',    couleur: '#E7AB78', icone: 'assets/icons/uix-solid--rain-drop.svg',      position: '-1.3 0.8 -0.5' },
-  { sensor: 'soil_EC',          couleur: '#DC7571', icone: 'assets/icons/energy-icons--wave-20-bold.svg', position: '1.3 -0.2 -0.8' },
-  { sensor: 'soil_pore_EC',     couleur: '#F2D570', icone: 'assets/icons/icone_conductivite.svg',        position: '-1.3 -0.2 -0.8' },
+  { sensor: 'soil_temperature', couleur: '#AECE85', icone: 'assets/icons/healthicons--thermometer.svg',  position: '1.3 1.1 -0.5',   point: '0.35 0.3 0' },
+  { sensor: 'soil_moisture',    couleur: '#E7AB78', icone: 'assets/icons/uix-solid--rain-drop.svg',      position: '-1.3 0.8 -0.5',  point: '-0.35 0.3 0' },
+  { sensor: 'soil_EC',          couleur: '#DC7571', icone: 'assets/icons/energy-icons--wave-20-bold.svg', position: '1.3 -0.2 -0.8',  point: '0.35 -0.3 0' },
+  { sensor: 'soil_pore_EC',     couleur: '#F2D570', icone: 'assets/icons/icone_conductivite.svg',        position: '-1.3 -0.2 -0.8', point: '-0.35 -0.3 0' },
 ];
-const COULEUR_QUALITE = '#a9cf6e';
+const POINT_QUALITE = '0 0.4 0';
 
 // La qualité du sol n'est pas une mesure de capteur : elle a sa propre bulle
 const QUALITES = { ok: 'Bonne', dry: 'Sol sec', wet: 'Trop humide' };
 const POSITION_QUALITE = '0 1.8 -0.6';
 const ICONE_QUALITE = 'assets/icons/at-icons--ground.svg';
+const COULEUR_QUALITE = '#F2D570';
 
 let ancreT03 = null; // l'ancre de NOTRE tracker (créée par creerAncre)
 let visible = null;  // le tracker visé en ce moment
@@ -167,6 +168,25 @@ async function creerBulleAvecIcone(icone, couleur, libelle, valeur, position) {
   return bulle;
 }
 
+// Un point noir fixé sur le tracker, relié par un trait au bas de sa bulle
+function creerPointAncre(positionPoint, positionBulle) {
+  const repere = document.createElement('a-entity');
+
+  const point = document.createElement('a-sphere');
+  point.setAttribute('radius', 0.05);
+  point.setAttribute('color', '#000000');
+  point.setAttribute('position', positionPoint);
+
+  const [x, y, z] = positionBulle.split(' ').map(Number);
+  const basBulle = x + ' ' + (y - 0.325) + ' ' + z; // 0.325 = moitié de la hauteur d'une bulle
+
+  const trait = document.createElement('a-entity');
+  trait.setAttribute('line', 'start: ' + positionPoint + '; end: ' + basBulle + '; color: #000000');
+
+  repere.append(point, trait);
+  return repere;
+}
+
 // Met les mesures dans le panneau 3D et dans les bulles 3D
  async function remplir(plant) {
   // Le panneau : on remplace la carte "Analyse du sol…" par une carte avec le vrai message
@@ -181,11 +201,13 @@ async function creerBulleAvecIcone(icone, couleur, libelle, valeur, position) {
     const mesure = plant.latest.find((m) => m.sensor === bulle.sensor);
     const valeur = formater(mesure).replace('.', ',');
     groupe.append(await creerBulleAvecIcone(bulle.icone, bulle.couleur, GRANDEURS[bulle.sensor].libelle, valeur, bulle.position));
+    groupe.append(creerPointAncre(bulle.point, bulle.position));
   }
 
   // La qualité du sol : une seule bulle, APRÈS la boucle
   const qualite = QUALITES[plant.soil_status.state] ?? '-';
   groupe.append(await creerBulleAvecIcone(ICONE_QUALITE, COULEUR_QUALITE, 'Qualité du sol', qualite, POSITION_QUALITE));
+  groupe.append(creerPointAncre(POINT_QUALITE, POSITION_QUALITE));
 }
 
 
