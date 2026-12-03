@@ -1,20 +1,281 @@
-/* Dashboard (dashboard.html) — version mobile ("Informations"). Desktop : css/desktop.css */
+/* Dashboard (dashboard.html) — téléphone d'abord. Tablette : @media en bas. Ordinateur : css/desktop.css
+   Les graphiques eux-mêmes (couleurs, courbes) sont réglés en JS dans js/graphiques/ (Chart.js)
+   Inspirations (recherche en ligne) :
+     - appli Santé d'Apple : un résumé en mots + une tendance (en hausse / en baisse / stable)
+     - appli Météo : des tuiles avec un titre, un gros chiffre et une phrase d'explication
+     - applis de plantes (Dribbble) : onglets de période, courbe douce, gros chiffres
+   Toujours avec la DA du site : brun, crème, anis, Bricolage Grotesque, formes en pilule
+   Couleurs à 8 chiffres (#f5efe614) : les 2 derniers = la transparence, comme dans le JS */
 
-.page-dashboard { /* mobile : fond --brun */ }
+.page-dashboard {
+  margin: 0;
+  background: var(--brun);
+  color: var(--texte-clair);
+}
 
-/* ---------- En-tête : retour + "Informations" + bouton Réalité Augmentée ---------- */
-.entete-dashboard { }
+/* ---------- En-tête : fond crème, bas en arc ---------- */
+.entete-dashboard {
+  position: relative; /* repère pour placer le bouton retour */
+  padding: 16px 16px 30px;
+  background: var(--creme);
+  color: var(--texte-sombre);
+  text-align: center;
+  border-radius: 0 0 50% 50% / 0 0 28px 28px; /* le bas en arc (comme le volet de l'AR, à l'envers) */
+}
+.entete-dashboard .bouton-retour { position: absolute; top: 16px; left: 16px; }
+.parcelle { margin: 8px 0 0; font-size: 14px; font-weight: 700; opacity: .65; } /* "T03 · Sud centre" */
+.entete-dashboard h1 { margin: 0 0 10px; font-size: 32px; font-weight: 800; }
 
-/* ---------- Cartes de mesure (mobile : les unes sous les autres) ---------- */
-.grille-mesures { }
-.carte-mesure { }
-.carte-mesure h2 { }
-.carte-mesure .valeur { }
-.carte-mesure .graphique { }
+/* "● Dernière mesure à 09:42" : une pilule, avec un point vert qui clignote doucement = en direct */
+.mise-a-jour {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 0 0 16px;
+  padding: 6px 14px;
+  border-radius: var(--rayon-pilule);
+  background: #14201a12; /* --texte-sombre, très transparent */
+  font-size: 14px; font-weight: 600;
+}
+.point-direct {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--vert);
+  animation: clignote 2s ease-in-out infinite;
+}
+@keyframes clignote {
+  50% { opacity: .25; } /* à la moitié de l'animation, le point est presque transparent */
+}
 
-/* Couleur de chaque grandeur */
-#humidite        { /* --orange */ }
-#temperature     { /* jauge */ }
-#conductivite    { /* --jaune */ }
-#conductivite-eau { /* --jaune */ }
-#permittivite    { /* --saumon */ }
+/* "Aller à l'accueil" : caché sur téléphone, le rond "<" fait déjà le retour (affiché sur ordinateur) */
+.bouton-accueil { display: none; }
+
+/* ---------- Message "Chargement…" ou erreur ---------- */
+.statut-donnees { margin: 20px 16px; text-align: center; }
+
+/* ---------- La grille (téléphone : les tuiles les unes sous les autres) ---------- */
+.grille-mesures {
+  display: flex; flex-direction: column; gap: 16px;
+  max-width: 600px;  /* sur une grande tablette, les tuiles ne s'étalent pas trop */
+  margin: 0 auto;    /* centrée */
+  padding: 24px 16px;
+}
+/* Pendant le 1er chargement (aria-busy="true", enlevé par dashboard.js) : tuiles pâles */
+.grille-mesures[aria-busy="true"] .tuile { opacity: .5; }
+
+/* ---------- Les tuiles : toutes construites pareil ----------
+   titre (icône + nom) → gros chiffre → phrase d'explication → graphique */
+.tuile {
+  display: flex; flex-direction: column; /* les éléments les uns sous les autres */
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--brun-clair);
+  transition: opacity .3s;
+}
+.titre-tuile {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0;
+  font-size: 16px; font-weight: 700;
+}
+/* L'icône, dans un petit rond pâle */
+.icone {
+  display: flex; align-items: center; justify-content: center; /* l'emoji au centre du rond */
+  flex-shrink: 0; /* le rond ne s'écrase pas quand le titre est long */
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #f5efe614;
+  font-size: 18px;
+}
+
+/* Le gros chiffre (comme "4,7 km" dans les applis de sport), de la couleur de sa grandeur */
+.valeur {
+  margin: 14px 0 4px;
+  font-size: 36px; font-weight: 800; line-height: 1.1;
+  color: var(--couleur); /* --couleur : choisie pour chaque tuile, juste en dessous */
+}
+#humidite         { --couleur: var(--orange); }
+#temperature      { --couleur: var(--texte-clair); }
+#conductivite     { --couleur: var(--jaune); }
+#conductivite-eau { --couleur: var(--jaune); }
+#permittivite     { --couleur: var(--saumon); }
+
+/* La phrase qui explique la grandeur, en plus pâle */
+.explication { margin: 6px 0 16px; line-height: 1.4; opacity: .75; }
+
+/* Le graphique : Chart.js remplit toute la largeur de ce bloc (position: relative = conseillé par Chart.js).
+   margin-top: auto = poussé en bas de la tuile : 2 tuiles côte à côte ont leurs graphiques alignés */
+.graphique {
+  position: relative;
+  margin-top: auto;
+  transition: opacity .3s;
+}
+/* Hauteur des courbes (220px sur tablette et ordinateur, en bas) */
+.tuile-comparaison .graphique, .tuile-evolution .graphique { height: 190px; }
+
+/* La jauge : pas plus large que 360px (sinon énorme sur ordinateur), centrée.
+   width: 100% obligatoire : sinon, centrée avec margin auto, elle n'aurait plus de largeur à donner à Chart.js */
+.jauge { width: 100%; max-width: 360px; margin: auto auto 0; }
+
+/* La température écrite au centre de la jauge */
+.jauge-valeur {
+  position: absolute; left: 0; right: 0; bottom: 6px; /* en bas, au milieu du demi-cercle */
+  text-align: center;
+  font-size: 30px; font-weight: 800;
+}
+
+/* ---------- Tuiles avec une phrase en titre (Qualité du sol, Cette semaine) ---------- */
+.tuile-qualite h2, .tuile-comparaison h2 { margin: 14px 0 0; font-size: 24px; font-weight: 800; line-height: 1.15; }
+.sous-titre { margin: 6px 0 12px; opacity: .75; } /* texte secondaire, plus pâle */
+
+/* ---------- Schéma de la qualité du sol : 3 zones de couleur + un curseur ----------
+   (comme l'indice UV des applis météo ; la taille des zones et la place du curseur sont réglées
+   par js/graphiques/qualite-sol.js) */
+.schema-qualite { margin: 8px 0 12px; padding-top: 40px; } /* 40px de place au-dessus pour la bulle */
+.zones {
+  position: relative; /* repère pour placer le curseur */
+  display: flex; gap: 4px;
+}
+.zone { flex-basis: 0; text-align: center; } /* flex-basis: 0 → la largeur ne dépend que de flex-grow (JS) */
+.zone .couleur { display: block; height: 14px; border-radius: 7px; opacity: .3; } /* pâle par défaut */
+.zone .nom { display: block; margin-top: 8px; font-size: 13px; opacity: .6; white-space: nowrap; }
+/* La zone où est le sol (classe "active" mise par le JS) : couleur vive et nom en gras */
+.zone.active .couleur { opacity: 1; }
+.zone.active .nom { opacity: 1; font-weight: 800; }
+.zone-sec .couleur    { background: var(--saumon); }
+.zone-ideal .couleur  { background: var(--vert-clair); }
+.zone-humide .couleur { background: var(--orange); }
+
+/* Le curseur : un rond crème posé sur la barre */
+.curseur {
+  position: absolute; top: 7px;        /* 7px = le milieu de la barre (qui fait 14px de haut) */
+  width: 24px; height: 24px; box-sizing: border-box;
+  border: 5px solid var(--brun-clair); border-radius: 50%;
+  background: var(--texte-clair);
+  transform: translate(-50%, -50%);    /* c'est le CENTRE du rond qui est à la position, pas son coin */
+}
+/* La bulle avec la valeur, au-dessus du curseur */
+.curseur-valeur {
+  position: absolute; bottom: 28px; left: 50%;
+  transform: translateX(-50%);         /* centrée au-dessus du rond */
+  padding: 3px 10px; border-radius: var(--rayon-pilule);
+  background: var(--texte-clair); color: var(--brun);
+  font-size: 14px; font-weight: 800; white-space: nowrap;
+}
+
+/* ---------- Cette semaine : les 2 moyennes, chacune avec le trait de sa courbe ---------- */
+.comparaison-chiffres { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 4px 0 16px; }
+.comparaison-chiffres p { margin: 0; font-size: 14px; font-weight: 600; }
+.chiffre { display: block; font-size: 30px; font-weight: 800; } /* le chiffre au-dessus de son nom */
+.maintenant .chiffre { color: var(--orange); }                  /* cette semaine : couleur de l'humidité */
+.avant .chiffre { opacity: .6; }                                /* la semaine dernière : en pâle */
+/* Le petit trait devant le nom : plein (cette semaine) ou en pointillés (semaine dernière), comme les courbes */
+.cle {
+  display: inline-block;
+  width: 18px; margin-right: 8px;
+  vertical-align: middle;
+  border-top: 3px solid var(--orange);
+}
+.cle-pointillee { border-top: 3px dashed #f5efe680; }
+
+/* ---------- Évolution : titre + onglets, puis les 3 tuiles avec une courbe ---------- */
+.evolution { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.evolution-entete h2 { margin: 0; font-size: 24px; font-weight: 800; }
+.evolution-entete p { margin: 4px 0 14px; opacity: .75; }
+
+/* Les onglets : une pilule sombre, l'onglet choisi devient une pilule anis (comme les réglages iPhone) */
+.onglets {
+  display: flex;
+  padding: 4px;
+  border-radius: var(--rayon-pilule);
+  background: var(--brun-clair);
+}
+.onglet {
+  flex: 1;          /* les 3 boutons ont la même largeur */
+  min-height: 44px; /* assez haut pour un doigt (recommandation d'accessibilité : 44px) */
+  padding: 8px 12px;
+  border: 0; border-radius: var(--rayon-pilule);
+  background: none;
+  color: var(--texte-clair);
+  font-size: 16px; font-weight: 700;
+  cursor: pointer;
+  transition: background .2s;
+}
+.onglet:hover { background: #f5efe614; }
+/* L'onglet choisi (aria-pressed="true", mis par dashboard.js) : pilule anis, texte brun */
+.onglet[aria-pressed="true"] { background: var(--anis); color: var(--brun); }
+
+/* Pendant le chargement d'une autre période (aria-busy="true") : les courbes pâlissent sans disparaître */
+.evolution[aria-busy="true"] .graphique { opacity: .35; }
+
+/* La tendance : "↗ +7 % sur 7 jours", dans une pilule pâle.
+   Couleur neutre exprès : une hausse n'est pas forcément une bonne ou une mauvaise nouvelle */
+.tendance {
+  align-self: flex-start; /* la pilule garde la largeur de son texte (sinon elle prendrait toute la ligne) */
+  margin: 6px 0 0;
+  padding: 6px 12px;
+  border-radius: var(--rayon-pilule);
+  background: #f5efe61a;
+  font-size: 14px; font-weight: 700;
+}
+.fleche { margin-right: 6px; }
+
+/* Les 3 chiffres sous la courbe : le plus bas, la moyenne, le plus haut de la période */
+.stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; /* 3 colonnes égales */
+  margin: 16px 0 0;
+}
+.stats div { padding: 10px 12px; border-radius: 14px; background: #f5efe60f; }
+.stats dt { font-size: 13px; opacity: .7; }
+.stats dd { margin: 2px 0 0; font-size: 18px; font-weight: 800; }
+
+/* ---------- Pied de page ---------- */
+.pied-dashboard { padding: 8px 16px 40px; text-align: center; }
+.note-donnees { max-width: 440px; margin: 0 auto 16px; font-size: 14px; opacity: .65; }
+
+/* ---------- Accessibilité ---------- */
+/* Navigation au clavier (touche Tab) : un contour bien visible autour de l'élément sélectionné */
+.page-dashboard a:focus-visible, .page-dashboard button:focus-visible {
+  outline: 3px solid var(--anis);
+  outline-offset: 3px;
+}
+.entete-dashboard a:focus-visible { outline-color: var(--texte-sombre); } /* sur le crème, l'anis ne se verrait pas */
+
+/* La personne a demandé "moins d'animations" dans les réglages de son appareil : on les coupe */
+@media (prefers-reduced-motion: reduce) {
+  .point-direct { animation: none; }
+  .tuile, .graphique, .onglet { transition: none; }
+}
+
+/* ---------- Breakpoints : adapter à la taille de l'écran ----------
+   Les tailles du dessus sont celles d'un téléphone. Les @media les changent pour les autres écrans.
+   (Ordinateur, 1024px et plus : la grille est dans css/desktop.css) */
+
+/* Petit téléphone (moins de 360px de large) : un peu moins d'espace et de plus petits chiffres */
+@media (max-width: 359px) {
+  .grille-mesures { padding: 20px 12px; }
+  .tuile { padding: 16px; }
+  .valeur { font-size: 30px; }
+  .chiffre { font-size: 26px; }
+  .stats div { padding: 8px; }
+  .stats dd { font-size: 16px; }
+  .onglet { padding: 8px; font-size: 15px; }
+}
+
+/* Tablette (768px et plus) : 2 colonnes, plus d'espace, des textes plus grands */
+@media (min-width: 768px) {
+  .grille-mesures {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; /* 2 colonnes égales */
+    max-width: 760px;
+    padding: 32px 24px;
+  }
+  /* Qualité, Cette semaine et Évolution prennent les 2 colonnes ; Humidité et Température sont côte à côte */
+  #qualite, #comparaison, .evolution { grid-column: span 2; }
+  .tuile { padding: 24px; min-width: 0; } /* min-width: 0 : la tuile peut rétrécir (sinon le graphique la bloque) */
+  .tuile-qualite h2, .tuile-comparaison h2 { font-size: 28px; }
+  .valeur { font-size: 40px; }
+  .zone .nom { font-size: 14px; }
+  .tuile-comparaison .graphique, .tuile-evolution .graphique { height: 220px; }
+
+  /* Titre "Évolution" à gauche, onglets à droite */
+  .evolution-entete { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .evolution-entete p { margin-bottom: 0; }
+  .onglets { flex: 0 0 340px; } /* largeur fixe de 340px */
+}

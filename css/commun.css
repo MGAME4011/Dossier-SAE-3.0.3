@@ -12,11 +12,27 @@ button, input, select, textarea { font-family: inherit; }
 .logo { }
 
 /* ---------- Boutons ---------- */
+/* pilule verte, texte clair (ex. "Réalité Augmentée", "Informations de la parcelle") */
 .bouton {
-  /* À FAIRE : pilule verte (--vert), texte clair */
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: var(--rayon-pilule);
+  background: var(--vert);
+  color: var(--texte-clair);
+  font-weight: 700;
+  text-decoration: none; /* pas de soulignement */
 }
+/* rond brun avec la flèche "<" (même dessin que le bouton retour de l'AR) */
 .bouton-retour {
-  /* À FAIRE : rond brun avec flèche */
+  display: flex; align-items: center; justify-content: center; /* centre la flèche */
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--brun);
+}
+/* la flèche "<" dessinée avec 2 bordures d'un petit carré tourné */
+.bouton-retour::before {
+  content: ''; width: 10px; height: 10px;
+  border-left: 3px solid #fff; border-bottom: 3px solid #fff;
+  transform: translateX(3.5px) rotate(45deg);
 }
 
 /* ---------- Vague de séparation (accueil + écrans AR) ---------- */

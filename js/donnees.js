@@ -25,11 +25,47 @@ async function lireParcelle(slug = MON_TRACKER) {
   // À FAIRE : renvoyer { tracker, plants }
 }
 
-// Historique d'une grandeur sur 7 jours, 1 point par jour → courbes j1 … j7 du dashboard
-// API : GET /devices/{device}/measurements?metric=…&from=-7d&interval=1d
+// Historique d'une grandeur → courbes et comparaison du dashboard
+// API : GET /devices/{device}/measurements?metric=…&from=…&interval=…
 // device = plant.device.device_id (la sonde de la parcelle)
-async function lireHistorique(device, metric) {
-  // À FAIRE
+// from : depuis quand ('-1d' = 1 jour, '-7d' = 7 jours, '-30d' = 30 jours)
+// interval : un point par… ('1h' = heure, '1d' = jour) ; chaque point = la moyenne de cette heure / ce jour
+// Sans from ni interval : les 7 derniers jours, 1 point par jour
+async function lireHistorique(device, metric, from = '-7d', interval = '1d') {
+  const historique = await lireApi('/devices/' + device + '/measurements?metric=' + metric + '&from=' + from + '&interval=' + interval);
+  return historique.points; // un tableau : [{ t: "2026-11-27T00:00:00Z", v: 0.09 }, …] (t = date, v = valeur)
+}
+
+// Les valeurs d'une liste de points [{ t, v }, …], sans les trous (v = null : pas de mesure à ce moment-là)
+// [{ v: 2.9 }, { v: null }, { v: 3.1 }] → [2.9, 3.1]. Utilisée par dashboard.js (min, max, tendance)
+function valeursSansTrous(points) {
+  const valeurs = [];
+  for (const point of points) {
+    if (point.v !== null) valeurs.push(point.v);
+  }
+  return valeurs;
+}
+
+// La moyenne des valeurs d'une liste de points [{ t, v }, …] (les points sans valeur sont ignorés)
+// Utilisée par dashboard.js, js/graphiques/evolution.js et js/graphiques/comparaison.js
+function moyenne(points) {
+  let total = 0;
+  let nombre = 0;
+  for (const point of points) {
+    if (point.v !== null) {
+      total = total + point.v;
+      nombre = nombre + 1;
+    }
+  }
+  return total / nombre;
+}
+
+// 15.2345 → "15,2" : arrondi à 1 chiffre après la virgule, avec une virgule à la française
+// (sous 10 : 2 chiffres, 3.134 → "3,13" et 0.0912 → "0,09", sinon les petites variations disparaîtraient)
+function enTexte(nombre) {
+  let arrondi = Math.round(nombre * 10) / 10;
+  if (nombre < 10) arrondi = Math.round(nombre * 100) / 100;
+  return String(arrondi).replace('.', ',');
 }
 
 // Phrase affichée sur l'accueil et en AR : "Le sol va bien" / "Il faut continuer de l'entretenir !"

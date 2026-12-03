@@ -46,9 +46,11 @@ Dossier-SAE-3.0.3/
 │   ├── donnees.js          Parcelles, plants, historique 7 jours, état du sol
 │   ├── composants.js       Bouton parcelle, carte fleur, bulles et panneau AR
 │   └── graphiques/
+│       ├── qualite-sol.js        Qualité du sol (3 zones + curseur, en HTML/CSS)
 │       ├── barre-humidite.js     Humidité (barre + seuils)
 │       ├── jauge-temperature.js  Température (demi-cercle)
-│       └── courbe.js             Conductivité, conductivité de l'eau, permittivité (j1 → j7)
+│       ├── comparaison.js        Humidité : cette semaine / semaine dernière
+│       └── evolution.js          Conductivité, conductivité de l'eau, permittivité (24 h / 7 j / 30 j)
 │
 ├── assets/
 │   ├── images/

@@ -24,6 +24,7 @@
 :root {
   /* Couleurs */
   --brun: #2e221c;          /* fonds sombres, boutons parcelles, cartes fleurs, dashboard mobile */
+  --brun-clair: #3d2e26;    /* cartes du dashboard sur fond --brun (un peu plus clair pour les détacher) */
   --anis: #c9d84e;          /* bas de l'accueil, fond du dashboard desktop, logo */
   --creme: #eef1e8;         /* haut de l'accueil */
   --vert: #216b52;          /* boutons "Informations de la parcelle" / "Réalité Augmentée" */

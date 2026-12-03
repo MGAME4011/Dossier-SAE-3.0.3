@@ -8,20 +8,20 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <!-- MindAR 1.2.5 du jardin, servi par l'API : il garde le tracker le mieux reconnu, pas le premier qui passe -->
   <script src="https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api/assets/mindar/mindar-image-aframe-jardin-v1.js"></script>
-  <!-- ?v=2 = NUMÉRO DE VERSION des fichiers. Le téléphone garde les fichiers en mémoire (cache)
-       et peut afficher une ancienne version. Si l'adresse change (v=2 → v=3), il est obligé
+  <!-- ?v=6 = NUMÉRO DE VERSION des fichiers. Le téléphone garde les fichiers en mémoire (cache)
+       et peut afficher une ancienne version. Si l'adresse change (v=6 → v=7), il est obligé
        de retélécharger le fichier. À FAIRE à chaque mise en ligne : augmenter le numéro partout -->
   <!-- Styles de la maquette (style.css a été supprimé : les règles caméra sont dans css/ar.css) -->
-  <link rel="stylesheet" href="css/variables.css?v=2">
-  <link rel="stylesheet" href="css/commun.css?v=2">
-  <link rel="stylesheet" href="css/ar.css?v=2">
-  <link rel="stylesheet" href="css/desktop.css?v=2">
+  <link rel="stylesheet" href="css/variables.css?v=6">
+  <link rel="stylesheet" href="css/commun.css?v=6">
+  <link rel="stylesheet" href="css/ar.css?v=6">
+  <link rel="stylesheet" href="css/desktop.css?v=6">
   <!-- API + outils partagés (GRANDEURS, messageSol, creerPanneauEtat, creerBulle…) -->
-  <script src="config_API.js?v=2"></script>
-  <script src="js/donnees.js?v=2"></script>
-  <script src="js/composants.js?v=2"></script>
+  <script src="config_API.js?v=6"></script>
+  <script src="js/donnees.js?v=6"></script>
+  <script src="js/composants.js?v=6"></script>
   <!-- defer ajouté : ar.js cherche <a-scene>, qui n'existe qu'une fois le <body> lu -->
-  <script src="ar.js?v=2" defer></script>
+  <script src="ar.js?v=6" defer></script>
 </head>
 <!-- La classe etat-… du body choisit l'écran affiché : etat-scan → etat-detecte → etat-donnees
      "chargement" : le cercle tourne dans le viseur tant que MindAR se prépare (ar.js l'enlève) -->
