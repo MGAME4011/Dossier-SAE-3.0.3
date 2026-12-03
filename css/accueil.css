@@ -61,7 +61,7 @@
   color: var(--texte-clair);
   font-size: 14px; font-weight: 700;
 }
-/* Notre parcelle (T03, classe ajoutée par accueil.js) : en saumon, comme le "T03" du sous-titre */
+/* Notre parcelle (T03, classe ajoutée par js/accueil.js) : en saumon, comme le "T03" du sous-titre */
 .parcelle.active {
   background: var(--saumon);
   color: var(--brun);
@@ -84,15 +84,7 @@
   background: var(--brun);
   color: var(--texte-clair);
 }
-/* La photo recadrée : un cadre de taille fixe (un carré sur téléphone), le même pour toutes les fleurs.
-   object-fit: cover = la photo remplit tout le cadre sans être déformée : ce qui dépasse est coupé.
-   La partie gardée (object-position) est choisie pour chaque fleur : le "cadrage" de la liste FLEURS (accueil.js) */
-.carte-fleur img {
-  flex-shrink: 0; /* la photo garde sa taille : c'est le texte qui s'adapte */
-  width: 110px; height: 110px;
-  object-fit: cover;
-  border-radius: 8px;
-}
+/* La photo (.photo-fleur) : dans css/commun.css, la même que sur le dashboard */
 .carte-fleur h3 {
   margin: 0 0 6px;
   color: var(--jaune);
@@ -134,7 +126,6 @@
 @media (max-width: 359px) {
   .entete-accueil h1 { font-size: 30px; }
   .sous-titre { font-size: 16px; }
-  .carte-fleur img { width: 90px; height: 90px; }
 }
 
 /* ---------- Tablette (768px et plus) ----------
@@ -158,7 +149,6 @@
   .fleurs h2 { font-size: 22px; text-align: center; }
   .liste-fleurs { gap: 18px; }
   .carte-fleur { gap: 18px; padding: 12px; }
-  .carte-fleur img { width: 150px; height: 112px; } /* un cadre plus large que haut (4 / 3), comme sur la maquette */
   .carte-fleur h3 { font-size: 20px; }
   .carte-fleur p { font-size: 16px; }
 

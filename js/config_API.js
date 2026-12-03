@@ -10,25 +10,15 @@ async function lireApi(chemin) {
   return json.data;                            // les données utiles sont dans "data"
 }
 
-// Permet de lire l'API qui correspond aux plantes (ne permet pas encore d'exploiter leurs données)
+// Lit la fiche de chaque plant d'une parcelle (ses dernières mesures), toutes en même temps.
+// Utilisé par js/dashboard.js
 function lirePlants(plants) {
   return Promise.all(plants.map((plant) => lireApi('/plants/' + plant.code)));
 }
 
-
-// Renvoie la mesure portant ce label, ou undefined si elle n'existe pas
-function trouverMesure(plant, label) {
-  return plant.latest.find((mesure) => mesure.label === label);
-}
-
-// Renvoie un texte prêt à afficher
+// Renvoie une mesure en texte prêt à afficher, ex. "13.2 °C" (ou "—" s'il n'y a pas de valeur).
+// Utilisé par js/ar.js (bulles 3D)
 function formater(mesure) {
   if (!mesure || mesure.v === null) return '—';
   return mesure.v + (mesure.unit ? ' ' + mesure.unit : '');
 }
-
-// Exemple mis en commentaire (pas supprimé) : `plants` et `zone` n'existent pas dans ce fichier,
-// ces 2 lignes provoquaient une erreur au chargement de toutes les pages.
-// À réutiliser dans le script d'une page, une fois les plants lus avec lirePlants() :
-// const mesure = plants[0].latest[0]; // 1er plant, 1re mesure
-// zone.textContent = `${mesure.label} : ${mesure.v ?? '—'} ${mesure.unit ?? ''}`;

@@ -1,5 +1,5 @@
-/* Police : Bricolage Grotesque pour tout le site, déclarée dans css/variables.css
-   (--police-texte, --police-titre). Archivo (Google Fonts) n'est plus utilisée. */
+/* Mode AR (ar.html) — téléphone d'abord. Tablette (768px et plus) et écrans bas : @media en bas de ce fichier.
+   Police : Bricolage Grotesque pour tout le site, déclarée dans css/variables.css */
 
 /* ---------- Base de la page ---------- */
 body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
@@ -23,7 +23,7 @@ body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
   /* flex : centre le chevron dans le rond */
   display: flex; align-items: center; justify-content: center;
   background: rgba(46, 34, 28, .75);
-  font-size: 0; text-decoration: none; /* cache le texte "← Tableau de bord" */
+  font-size: 0; text-decoration: none; /* cache le texte "Retour au tableau de bord" (toujours lu par les lecteurs d'écran) */
 }
 
 /* le chevron "<" dessiné avec 2 bordures */
@@ -38,6 +38,9 @@ body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
   border-radius: var(--rayon-pilule); background: rgba(46, 34, 28, .75);
   color: #fff; font-weight: 700; text-decoration: none;
 }
+
+/* Navigation au clavier (touche Tab) : un contour anis bien visible sur l'image de la caméra */
+.mode-ar a:focus-visible { outline: 3px solid var(--anis); outline-offset: 3px; }
 
 /* ---------- Écran 1 : une colonne flex qui remplit l'écran ----------
    bulle en haut, viseur au milieu, volet en bas. Le viseur prend la place qui reste :
@@ -77,7 +80,7 @@ body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
 /* ---------- Cercle de chargement, au centre du viseur ----------
    MindAR a son propre cercle, mais centré sur l'écran : on le cache (".mode-ar" devant pour
    passer avant le style de MindAR) et on dessine le nôtre DANS le viseur.
-   Il tourne tant que le body a la classe "chargement" (ar.js l'enlève quand MindAR est prêt) */
+   Il tourne tant que le body a la classe "chargement" (js/ar.js l'enlève quand MindAR est prêt) */
 .mode-ar .mindar-ui-loading { display: none; }
 .chargement .viseur::after {
   content: ''; position: absolute; inset: 25%; /* un rond de la moitié du viseur, au centre */

@@ -3,28 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mode AR</title>
+  <title>Ground Checker · Réalité augmentée</title>
+  <!-- L'icône de l'onglet du navigateur : la fleur du logo -->
+  <link rel="icon" href="assets/images/logo/fleur.png">
   <!-- Versions figées : MindAR 1.2.5 est validé avec A-Frame 1.5.0, ne montez pas A-Frame -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <!-- MindAR 1.2.5 du jardin, servi par l'API : il garde le tracker le mieux reconnu, pas le premier qui passe -->
   <script src="https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api/assets/mindar/mindar-image-aframe-jardin-v1.js"></script>
-  <!-- ?v=20 = NUMÉRO DE VERSION des fichiers. Le téléphone garde les fichiers en mémoire (cache)
-       et peut afficher une ancienne version. Si l'adresse change (v=20 → v=21), il est obligé
+  <!-- ?v=23 = NUMÉRO DE VERSION des fichiers. Le téléphone garde les fichiers en mémoire (cache)
+       et peut afficher une ancienne version. Si l'adresse change (v=23 → v=24), il est obligé
        de retélécharger le fichier. À FAIRE à chaque mise en ligne : augmenter le numéro partout -->
-  <!-- Styles de la maquette (style.css a été supprimé : les règles caméra sont dans css/ar.css) -->
-  <link rel="stylesheet" href="css/variables.css?v=20">
-  <link rel="stylesheet" href="css/commun.css?v=20">
-  <link rel="stylesheet" href="css/ar.css?v=20">
-  <link rel="stylesheet" href="css/desktop.css?v=20">
-  <!-- API + outils partagés (GRANDEURS, messageSol, creerPanneauEtat, creerBulle…) -->
-  <script src="config_API.js?v=20"></script>
-  <script src="js/donnees.js?v=20"></script>
-  <script src="js/composants.js?v=20"></script>
-  <!-- defer ajouté : ar.js cherche <a-scene>, qui n'existe qu'une fois le <body> lu -->
-  <script src="ar.js?v=20" defer></script>
+  <!-- Styles : les couleurs, les éléments communs, l'AR, puis la mise en page grand écran en dernier -->
+  <link rel="stylesheet" href="css/variables.css?v=23">
+  <link rel="stylesheet" href="css/commun.css?v=23">
+  <link rel="stylesheet" href="css/ar.css?v=23">
+  <link rel="stylesheet" href="css/desktop.css?v=23">
+  <!-- Les scripts, dans cet ordre : lecture de l'API, données partagées, objets 3D, puis la logique de la page -->
+  <script src="js/config_API.js?v=23"></script>
+  <script src="js/donnees.js?v=23"></script>
+  <script src="js/ar-3d.js?v=23"></script>
+  <!-- defer ajouté : js/ar.js cherche <a-scene>, qui n'existe qu'une fois le <body> lu -->
+  <script src="js/ar.js?v=23" defer></script>
 </head>
 <!-- La classe etat-… du body choisit l'écran affiché : etat-scan → etat-detecte → etat-donnees
-     "chargement" : le cercle tourne dans le viseur tant que MindAR se prépare (ar.js l'enlève) -->
+     "chargement" : le cercle tourne dans le viseur tant que MindAR se prépare (js/ar.js l'enlève) -->
 <body class="mode-ar etat-scan chargement">
   <div id="ar">
     <!-- filterMinCF et filterBeta : MindAR LISSE la position du tracker pour qu'elle ne tremble pas
@@ -35,17 +37,19 @@
       embedded color-space="sRGB" renderer="colorManagement: true"
       vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-      <!-- Une ancre par tracker du pack : ar.js les crée à partir de l'API -->
+      <!-- Une ancre par tracker du pack : js/ar.js les crée à partir de l'API -->
     </a-scene>
   </div>
 
-  <a class="retour" href="index.html">← Tableau de bord</a>
-  <!-- Ajout : lien vers le dashboard, pour relier l'AR aux 2 autres pages du site -->
+  <!-- Le rond "<" en haut à gauche : retour au tableau de bord (la caméra est coupée en quittant la page : js/ar.js).
+       Le texte est caché à l'écran (css/ar.css) mais reste lu par les lecteurs d'écran -->
+  <a class="retour" href="dashboard.html">Retour au tableau de bord</a>
+  <!-- Le même lien en texte, une fois le tracker scanné (écrans 2 et 3, comme sur la maquette) -->
   <a class="lien-informations" href="dashboard.html">Informations</a>
 
   <!-- ÉCRAN 1 : Scan. Une colonne flex : bulle en haut, viseur au milieu, volet en bas -->
   <div class="ecran-scan">
-    <!-- #statut est la bulle verte : ar.js change son texte -->
+    <!-- #statut est la bulle verte : js/ar.js change son texte -->
     <p id="statut" class="consigne-scan">Chargement…</p>
     <div class="viseur"><span></span><span></span><span></span><span></span></div>
     <section class="volet-aide">
@@ -58,7 +62,7 @@
     </section>
   </div>
 
-  <!-- ÉCRANS 2 et 3 : tout est EN 3D, accroché au tracker (panneau, cadre, bulles) : voir ar.js -->
+  <!-- ÉCRANS 2 et 3 : tout est EN 3D, accroché au tracker (panneau, cadre, bulles) : voir js/ar.js -->
 
 </body>
 </html>

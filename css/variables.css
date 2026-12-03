@@ -30,9 +30,7 @@
   --vert: #216b52;          /* boutons "Informations de la parcelle" / "Réalité Augmentée" */
   --saumon: #e07a6f;        /* parcelle active (T03), permittivité, seuil bas */
   --jaune: #f4d35e;         /* conductivité, noms des fleurs */
-  --orange: #f0a868;        /* humidité */
   --vert-clair: #a9cf6e;    /* jauge, seuil haut */
-  --vert-fonce: #6e9a3e;    /* jauge */
   --texte-clair: #f5efe6;   /* texte sur fond brun */
   --texte-sombre: #14201a;  /* texte sur fond clair */
 
@@ -41,8 +39,11 @@
   --police-texte: 'Bricolage Grotesque', system-ui, sans-serif;
 
   /* Formes */
-  --rayon: 12px;
-  --rayon-pilule: 999px;
-
-  /* Point de bascule mobile → desktop (repris en dur dans css/desktop.css : 1024px) */
+  --rayon-pilule: 999px;    /* coins tout ronds : boutons en forme de pilule */
 }
+
+/* Les breakpoints (un @media ne peut pas lire une variable CSS, ils sont donc écrits en dur) :
+     - moins de 360px : petit téléphone (en bas de css/accueil.css et css/dashboard.css, photo des fleurs dans css/commun.css)
+     - 768px et plus : tablette (en bas de css/accueil.css, css/dashboard.css et css/ar.css, photo des fleurs dans css/commun.css)
+     - 1024px et plus : ordinateur (css/desktop.css)
+   Sans @media, c'est la version téléphone : on part du plus petit écran et on agrandit */

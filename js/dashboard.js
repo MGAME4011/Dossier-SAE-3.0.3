@@ -1,21 +1,22 @@
-// Tableau de bord : affiche les données de notre parcelle (MON_TRACKER).
-// Étapes de principe
-//   1. lire le tracker   2. lire ses plants   3. remplacer les "—" par les données
-//   4. dessiner les graphiques (dashboard.html)   5. recommencer toutes les minutes
-// Chargé par dashboard.html seulement (l'accueil a son propre script : accueil.js).
-// Scripts nécessaires avant celui-ci : config_API.js, js/donnees.js, js/composants.js,
+// Tableau de bord (dashboard.html) : les données de notre parcelle, à partir de son slug (MON_TRACKER).
+// Tout vient de l'API, rien n'est écrit en dur. Étapes :
+//   1. lire la parcelle, puis la fiche de chacune de ses plantes
+//   2. afficher toutes les plantes (une carte par espèce, avec son propre verdict)
+//   3. remplacer les "—" par les dernières mesures et dessiner les graphiques
+//   4. recommencer toutes les minutes, sans recharger la page
+// Scripts nécessaires avant celui-ci : js/config_API.js, js/donnees.js, js/composants.js,
 // Chart.js et les fichiers de js/graphiques/
 
-const statutDonnees = document.querySelector('#statut-donnees');  // dashboard.html
-const tuilesMesures = document.querySelectorAll('.tuile-mesure'); // dashboard.html : les tuiles avec un gros chiffre
-const onglets = document.querySelectorAll('.onglet');             // dashboard.html : 24 h / 7 jours / 30 jours
+const statutDonnees = document.querySelector('#statut-donnees');  // le message au-dessus des tuiles
+const tuilesMesures = document.querySelectorAll('.tuile-mesure'); // les tuiles avec un gros chiffre
+const onglets = document.querySelectorAll('.onglet');             // 24 h / 7 jours / 30 jours
 
-// Les 3 tuiles "Évolution" : la grandeur de l'API, la tuile, son nom et l'unité
-// (la couleur de la courbe dépend de l'état de la mesure : voir dessinerHistoriques)
+// Les 3 tuiles "Évolution" : la grandeur de l'API, l'id de la tuile et l'unité
+// (le nom de la grandeur est dans GRANDEURS, js/donnees.js)
 const HISTORIQUES = [
-  { sensor: 'soil_EC',      id: 'conductivite',     nom: 'Conductivité',          unite: 'mS/cm' },
-  { sensor: 'soil_pore_EC', id: 'conductivite-eau', nom: "Conductivité de l'eau", unite: 'mS/cm' },
-  { sensor: 'epsilon',      id: 'permittivite',     nom: 'Permittivité',          unite: '' },      // sans unité
+  { sensor: 'soil_EC',      id: 'conductivite',     unite: 'mS/cm' },
+  { sensor: 'soil_pore_EC', id: 'conductivite-eau', unite: 'mS/cm' },
+  { sensor: 'epsilon',      id: 'permittivite',     unite: '' },      // sans unité
 ];
 
 // Les limites de chaque grandeur, pour savoir si la mesure est "bien" (vert), "bof" (jaune) ou "critique" (rouge).
@@ -40,32 +41,33 @@ const PERIODES = {
   mois:    { from: '-29d', interval: '1d', court: '30 jours' }, // 30 points : 1 par jour
 };
 
+// La sonde envoie une mesure toutes les 5 min : sans nouvelle depuis 30 min, on considère qu'elle a lâché
+const SONDE_MUETTE_MINUTES = 30;
+
 let periode = 'semaine';   // l'onglet choisi (7 jours au départ)
 let sonde = null;          // l'identifiant de la sonde de la parcelle, connu après le 1er chargement
 let derniereMesure = null; // l'heure de la dernière mesure déjà affichée
 
 async function afficherTableauDeBord() {
   try {
-    const tracker = await lireApi('/ar/trackers/' + MON_TRACKER);
-    const plants = await lirePlants(tracker.plants);
+    const parcelle = await lireParcelle();            // js/donnees.js : notre parcelle (MON_TRACKER) et la liste de ses plantes
+    const plants = await lirePlants(parcelle.plants); // js/config_API.js : la fiche de CHAQUE plante, avec ses mesures
 
-    const plante = plants[0]; // 0 = la 1re plante, 1 = la 2e, etc.
+    afficherPlantes(plants);
+
+    // Tous les plants de T03 sont mesurés par la même sonde : les mesures du 1er suffisent pour les tuiles
+    const plante = plants[0];
+    const heureMesure = plante.soil_status.measured_at;
 
     // La sonde n'envoie qu'une mesure toutes les 5 min : si c'est la même que la dernière fois,
-    // on ne redessine rien (sinon les courbes se ré-animeraient toutes les minutes pour rien).
-    // Tous les plants de T03 sont mesurés par la même sonde : le 1er plant suffit.
-    const heureMesure = plante.soil_status.measured_at;
-    if (tuilesMesures.length > 0 && heureMesure !== derniereMesure) {
+    // on ne redessine rien (sinon les courbes se ré-animeraient toutes les minutes pour rien)
+    if (heureMesure !== derniereMesure) {
       sonde = plante.device.device_id; // ex. "capteur-jardin-sol2"
       // La fiche de l'espèce de la plante, pour savoir quelle température du sol lui convient
       // API : GET /species/{slug} → care.soil_temperature_c = { min: 3, max: 35 }
       const espece = await lireApi('/species/' + plante.species.slug);
-
-      // Les limites de l'humidité et de la température : la zone idéale vient de l'API,
-      // et au-delà de quelques points en plus ou en moins, c'est critique
-      const humidite = plante.soil_status;                  // { min: 5, max: 25, … } (en %)
-      const temperature = espece.care.soil_temperature_c;   // { min: 3, max: 35 } (en °C)
-      LIMITES.soil_moisture = { tresBas: humidite.min - 2, bas: humidite.min, haut: humidite.max, tresHaut: humidite.max + 5 };
+      const temperature = espece.care.soil_temperature_c;
+      LIMITES.soil_moisture = limitesHumidite(plante.soil_status);
       LIMITES.soil_temperature = { tresBas: temperature.min - 3, bas: temperature.min, haut: temperature.max, tresHaut: temperature.max + 5 };
 
       afficherValeurs(plante);
@@ -78,30 +80,95 @@ async function afficherTableauDeBord() {
       derniereMesure = heureMesure; // à la fin : si une étape plante, on réessaiera dans 1 minute
     }
 
-    if (statutDonnees) statutDonnees.hidden = true;
+    verifierSonde(heureMesure);
   } catch (erreur) {
-    // Sans ce catch, "Chargement…" resterait affiché pour toujours si l'API ne répond pas
-    const message = 'Erreur : ' + erreur.message;
-    if (statutDonnees) {
-      statutDonnees.textContent = message;
-      statutDonnees.hidden = false;
-    }
+    // L'API ne répond pas : on le dit (au lieu de laisser "Chargement…" ou une page vide).
+    // Les dernières valeurs affichées restent à l'écran, et on réessaie à la prochaine minute
+    afficherStatut('Impossible de lire les données du jardin (' + erreur.message + '). Nouvel essai dans 1 minute.');
   }
 }
 
+// Un message au-dessus des tuiles (chargement, erreur, sonde muette).
+// role="status" dans le HTML : les lecteurs d'écran le lisent aussi
+function afficherStatut(message) {
+  statutDonnees.textContent = message;
+  statutDonnees.hidden = false;
+}
+
+// La sonde a-t-elle lâché ? Si oui, on le dit : les valeurs affichées sont alors les dernières reçues
+function verifierSonde(heureMesure) {
+  if (!heureMesure) {
+    afficherStatut("La sonde n'a encore envoyé aucune mesure.");
+    return;
+  }
+  const minutes = (Date.now() - new Date(heureMesure)) / 60000; // l'âge de la dernière mesure, en minutes
+  if (minutes > SONDE_MUETTE_MINUTES) {
+    const quand = new Date(heureMesure).toLocaleString('fr-FR',
+      { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: FUSEAU }); // "3 décembre à 16:02"
+    afficherStatut('La sonde ne répond plus depuis le ' + quand + ' : les valeurs affichées sont les dernières reçues.');
+  } else {
+    statutDonnees.hidden = true; // tout va bien : pas de message
+  }
+}
+
+// Les limites de l'humidité d'une plante : sa zone idéale vient de l'API (soil_status.min et max),
+// et quelques points en dessous ou au-dessus, c'est critique. Ex. { min: 5, max: 25 } → 3 | 5 | 25 | 30
+function limitesHumidite(sol) {
+  return { tresBas: sol.min - 2, bas: sol.min, haut: sol.max, tresHaut: sol.max + 5 };
+}
+
+// Met l'état d'une mesure sur une tuile (data-etat) : le CSS colore son chiffre en vert, jaune ou rouge.
+// Pas d'état (pas de mesure) : on l'enlève, la tuile reste crème
+function mettreEtat(tuile, etat) {
+  if (etat) tuile.dataset.etat = etat;
+  else delete tuile.dataset.etat;
+}
+
+// Tuile "Les plantes de la parcelle" : toutes les plantes renvoyées par l'API, une carte par espèce
+// (T03 : 4 plants mais 3 espèces, les 2 Cistes de Crète sont sur la même carte, comme sur l'accueil).
+// Chaque espèce a sa propre zone d'humidité idéale : le verdict et sa couleur changent d'une espèce à l'autre
+function afficherPlantes(plants) {
+  const cartes = [];
+  for (const groupe of regrouperParEspece(plants)) {  // js/donnees.js
+    const sol = groupe.plants[0].soil_status;          // même sonde et même zone pour les plants d'une espèce
+    const etat = etatMesure(sol.moisture, limitesHumidite(sol));
+    cartes.push(creerCartePlante(groupe, etat));       // js/composants.js : la même fonction pour toutes les espèces
+  }
+  document.querySelector('#liste-plantes').replaceChildren(...cartes); // remplace les anciennes cartes
+}
+
 // La dernière valeur de chaque grandeur, en gros sous le titre de sa tuile (data-metric = la clé "sensor" de l'API),
-// et l'état de la mesure sur la tuile (data-etat) : le CSS colore le chiffre en vert, jaune ou rouge
+// et l'état de la mesure sur la tuile : le CSS colore le chiffre en vert, jaune ou rouge
 function afficherValeurs(plante) {
   for (const tuile of tuilesMesures) {
     const mesure = plante.latest.find((m) => m.sensor === tuile.dataset.metric);
-    if (!mesure || mesure.v === null) continue; // pas de mesure : on laisse le "—"
+
+    // La sonde n'a rien envoyé pour cette grandeur : un tiret, sans unité ni couleur
+    if (!mesure || mesure.v === null) {
+      tuile.querySelector('.nombre').textContent = '—';
+      tuile.querySelector('.unite').textContent = '';
+      mettreEtat(tuile, undefined);
+      continue; // on passe à la tuile suivante
+    }
 
     // Le nombre et l'unité dans 2 balises : l'unité est écrite plus petite (CSS .unite)
     tuile.querySelector('.nombre').textContent = String(mesure.v).replace('.', ','); // 15.2 → "15,2"
     tuile.querySelector('.unite').textContent = mesure.unit || '';                   // "%", "mS/cm" (rien pour la permittivité)
-
-    tuile.dataset.etat = etatMesure(mesure.v, LIMITES[tuile.dataset.metric]); // "bien", "bof" ou "critique"
+    mettreEtat(tuile, etatMesure(mesure.v, LIMITES[tuile.dataset.metric]));          // "bien", "bof" ou "critique"
   }
+}
+
+// La dernière valeur d'une grandeur ('soil_moisture'…), ou null si la sonde ne l'a pas envoyée
+function derniereValeur(plante, sensor) {
+  const mesure = plante.latest.find((m) => m.sensor === sensor);
+  if (!mesure) return null;
+  return mesure.v;
+}
+
+// Plus de valeur : on efface l'ancien graphique, sinon il montrerait une vieille mesure
+function effacerGraphique(conteneur) {
+  const ancien = Chart.getChart(conteneur.querySelector('canvas'));
+  if (ancien) ancien.destroy();
 }
 
 // Réglages communs à tous les graphiques Chart.js
@@ -140,26 +207,35 @@ async function preparerChartJs() {
 function afficherQualite(plante) {
   const etatSol = plante.soil_status; // { state: 'ok', moisture: 15.2, min: 5, max: 25, … }
   document.querySelector('#qualite-titre').textContent = messageSol(etatSol).titre; // js/donnees.js : "Le sol va bien"
+  if (etatSol.moisture === null) return; // pas d'humidité : pas de curseur à placer sur le schéma
   // Le schéma prend les mêmes limites que la couleur du chiffre : rouge, jaune, vert (js/graphiques/qualite-sol.js)
   dessinerQualiteSol(document.querySelector('#qualite .schema-qualite'), etatSol, LIMITES.soil_moisture);
 }
 
 // L'heure de la dernière mesure, l'humidité (3 lignes) et la température (jauge)
 function afficherMesuresActuelles(plante) {
-  const date = new Date(plante.soil_status.measured_at);
-  document.querySelector('#mise-a-jour').textContent =
-    'Dernière mesure à ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); // "09:42"
+  // L'API donne l'heure UTC : heureDeParis (js/donnees.js) la met à l'heure française, ex. "16:02"
+  document.querySelector('#mise-a-jour').textContent = 'Dernière mesure à ' + heureDeParis(plante.soil_status.measured_at);
 
   // La ligne de l'humidité actuelle prend la couleur de son état (data-etat, mis par afficherValeurs)
-  const humidite = plante.latest.find((m) => m.sensor === 'soil_moisture');
-  const couleurHumidite = COULEURS_ETAT[document.querySelector('#humidite').dataset.etat];
-  dessinerBarreHumidite(document.querySelector('#humidite .graphique'),
-    humidite.v, plante.soil_status.min, plante.soil_status.max, couleurHumidite);
+  const humidite = derniereValeur(plante, 'soil_moisture');
+  const grapheHumidite = document.querySelector('#humidite .graphique');
+  if (humidite === null) {
+    effacerGraphique(grapheHumidite);
+  } else {
+    const couleurHumidite = COULEURS_ETAT[document.querySelector('#humidite').dataset.etat];
+    dessinerBarreHumidite(grapheHumidite, humidite, plante.soil_status.min, plante.soil_status.max, couleurHumidite);
+  }
 
   // La jauge est coupée en zones avec les limites de la plante (rouge, jaune, vert : comme le gros chiffre)
-  const temperature = plante.latest.find((m) => m.sensor === 'soil_temperature');
-  dessinerJaugeTemperature(document.querySelector('#temperature .graphique'),
-    temperature.v, LIMITES.soil_temperature);
+  const temperature = derniereValeur(plante, 'soil_temperature');
+  const jauge = document.querySelector('#temperature .graphique');
+  if (temperature === null) {
+    effacerGraphique(jauge);
+    jauge.querySelector('.jauge-valeur').textContent = '—';
+  } else {
+    dessinerJaugeTemperature(jauge, temperature, LIMITES.soil_temperature);
+  }
 }
 
 // Les 3 courbes "Évolution", sur la période de l'onglet choisi
@@ -176,7 +252,7 @@ async function dessinerHistoriques() {
     if (PERIODES[periode] !== reglage) return;
 
     // La courbe prend la couleur de l'état de la dernière mesure (data-etat, mis par afficherValeurs) :
-    // vert, jaune ou rouge. Crème s'il n'y a pas encore de mesure
+    // vert, jaune ou rouge. Crème s'il n'y a pas de mesure
     const tuile = document.querySelector('#' + historique.id);
     const couleur = COULEURS_ETAT[tuile.dataset.etat] || '#f5efe6';
 
@@ -187,8 +263,8 @@ async function dessinerHistoriques() {
     // Math.min(...valeurs) = la plus petite valeur du tableau (les "..." étalent le tableau)
     const valeurs = valeursSansTrous(points); // js/donnees.js
     if (valeurs.length > 0) {
-      graphique.setAttribute('aria-label', historique.nom + ' sur ' + reglage.court +
-        ' : entre ' + enTexte(Math.min(...valeurs)) + ' et ' + enTexte(Math.max(...valeurs)) + ' ' + historique.unite);
+      graphique.setAttribute('aria-label', GRANDEURS[historique.sensor].libelle + ' sur ' + reglage.court +
+        ' : entre ' + nombreEnTexte(Math.min(...valeurs)) + ' et ' + nombreEnTexte(Math.max(...valeurs)) + ' ' + historique.unite);
     }
   }
 
@@ -203,23 +279,25 @@ async function afficherComparaison() {
   const maintenant = points.slice(-7);   // les 7 derniers jours
   const avant = points.slice(-14, -7);   // les 7 jours d'avant
 
-  const moyenneAvant = moyenne(avant);
-  const moyenneMaintenant = moyenne(maintenant);
+  const moyenneAvant = calculerMoyenne(avant);         // null si la sonde n'a rien envoyé
+  const moyenneMaintenant = calculerMoyenne(maintenant);
 
   // Le verdict, comme "En avance de 7370 pas" dans les applis de sport : on compare les 2 moyennes
   // (moins de 0,5 % d'écart : on considère que c'est pareil)
   let titre = 'Sol aussi humide que la semaine dernière';
   if (moyenneMaintenant > moyenneAvant + 0.5) titre = 'Sol plus humide que la semaine dernière';
   if (moyenneMaintenant < moyenneAvant - 0.5) titre = 'Sol plus sec que la semaine dernière';
+  if (moyenneAvant === null || moyenneMaintenant === null) titre = 'Pas assez de mesures pour comparer';
 
   document.querySelector('#comparaison-titre').textContent = titre;
-  document.querySelector('#moyenne-avant').textContent = enTexte(moyenneAvant);         // le "%" est dans le HTML
-  document.querySelector('#moyenne-maintenant').textContent = enTexte(moyenneMaintenant);
+  document.querySelector('#moyenne-avant').textContent = nombreEnTexte(moyenneAvant);         // "—" s'il n'y a rien
+  document.querySelector('#moyenne-maintenant').textContent = nombreEnTexte(moyenneMaintenant);
 
   // La moyenne de cette semaine et sa courbe prennent la couleur de son état (avec les limites de l'humidité)
   const tuile = document.querySelector('#comparaison');
-  tuile.dataset.etat = etatMesure(moyenneMaintenant, LIMITES.soil_moisture);
-  dessinerComparaison(tuile.querySelector('.graphique'), avant, maintenant, COULEURS_ETAT[tuile.dataset.etat]); // js/graphiques/comparaison.js
+  const etat = etatMesure(moyenneMaintenant, LIMITES.soil_moisture);
+  mettreEtat(tuile, etat);
+  dessinerComparaison(tuile.querySelector('.graphique'), avant, maintenant, COULEURS_ETAT[etat] || '#f5efe6'); // js/graphiques/comparaison.js
 }
 
 // Clic sur un onglet : on le marque comme choisi, puis on redessine les 3 courbes

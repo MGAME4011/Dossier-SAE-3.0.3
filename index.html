@@ -4,14 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ground Checker · Accueil</title>
-  <!-- ?v=20 = NUMÉRO DE VERSION des fichiers (comme dans dashboard.html et ar.html) : le téléphone garde les fichiers
-       en mémoire. Si l'adresse change (v=20 → v=21), il est obligé de les retélécharger.
+  <!-- L'icône de l'onglet du navigateur : la fleur du logo -->
+  <link rel="icon" href="assets/images/logo/fleur.png">
+  <!-- ?v=23 = NUMÉRO DE VERSION des fichiers (comme dans dashboard.html et ar.html) : le téléphone garde les fichiers
+       en mémoire. Si l'adresse change (v=23 → v=24), il est obligé de les retélécharger.
        À chaque modification : changer le numéro partout (Ctrl+H : remplacer l'ancien par le nouveau) dans les 3 pages -->
   <!-- Styles : les couleurs, les éléments communs, l'accueil, puis la mise en page grand écran en dernier -->
-  <link rel="stylesheet" href="css/variables.css?v=20">
-  <link rel="stylesheet" href="css/commun.css?v=20">
-  <link rel="stylesheet" href="css/accueil.css?v=20">
-  <link rel="stylesheet" href="css/desktop.css?v=20">
+  <link rel="stylesheet" href="css/variables.css?v=23">
+  <link rel="stylesheet" href="css/commun.css?v=23">
+  <link rel="stylesheet" href="css/accueil.css?v=23">
+  <link rel="stylesheet" href="css/desktop.css?v=23">
 </head>
 <!-- Maquette "Écran d'accueil" : la même page sur téléphone, tablette et ordinateur, seule la mise en page change -->
 <body class="page-accueil">
@@ -30,7 +32,7 @@
     </p>
 
     <!-- La grille des 10 parcelles du jardin, rangées comme dans le jardin : le Nord en haut (T06 → T10),
-         le Sud en bas (T01 → T05). Notre parcelle (T03) est en saumon. Remplie par accueil.js -->
+         le Sud en bas (T01 → T05). Notre parcelle (T03) est en saumon. Remplie par js/accueil.js -->
     <ol class="grille-parcelles" id="parcelles" aria-label="Les 10 parcelles du jardin"></ol>
   </header>
 
@@ -45,7 +47,7 @@
   <main class="fleurs">
     <h2>Retrouvez ces fleurs dans cette parcelle :</h2>
 
-    <!-- Une carte par fleur (photo, nom, description) : remplie par accueil.js -->
+    <!-- Une carte par fleur (photo, nom, description) : remplie par js/accueil.js -->
     <div class="liste-fleurs" id="fleurs">
       <p class="message-chargement">Chargement des fleurs…</p>
     </div>
@@ -58,9 +60,9 @@
   </main>
 
   <!-- Les scripts, dans cet ordre (en bas de page : le HTML est déjà lu quand ils s'exécutent) -->
-  <script src="config_API.js?v=20"></script>
-  <script src="js/donnees.js?v=20"></script>
-  <script src="js/composants.js?v=20"></script>
-  <script src="accueil.js?v=20"></script>
+  <script src="js/config_API.js?v=23"></script>
+  <script src="js/donnees.js?v=23"></script>
+  <script src="js/composants.js?v=23"></script>
+  <script src="js/accueil.js?v=23"></script>
 </body>
 </html>

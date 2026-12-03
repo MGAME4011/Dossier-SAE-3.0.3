@@ -4,14 +4,14 @@
 //   - la semaine dernière : pointillés crème pâles, juste pour comparer.
 // Trait plein / pointillés : on reconnaît les 2 courbes même sans voir les couleurs (daltonisme).
 // La légende est en HTML au-dessus du graphique (les 2 moyennes, avec le même petit trait).
-// Mobile + desktop. Utilisé par dashboard.js. Chart.js doit être chargé avant (dashboard.html).
+// Mobile + desktop. Utilisé par js/dashboard.js. Chart.js doit être chargé avant (dashboard.html).
 
 // avant, maintenant : 7 points chacun [{ t: date, v: valeur }, …]
-// couleur : la couleur de l'état de cette semaine, ex. '#a9cf6e' (vert : bien), donnée par dashboard.js
+// couleur : la couleur de l'état de cette semaine, ex. '#a9cf6e' (vert : bien), donnée par js/dashboard.js
 function dessinerComparaison(conteneur, avant, maintenant, couleur) {
   const toile = conteneur.querySelector('canvas');
 
-  // dashboard.js redessine à chaque nouvelle mesure : on efface d'abord l'ancien graphique
+  // js/dashboard.js redessine à chaque nouvelle mesure : on efface d'abord l'ancien graphique
   const ancien = Chart.getChart(toile);
   if (ancien) ancien.destroy();
 
@@ -21,9 +21,9 @@ function dessinerComparaison(conteneur, avant, maintenant, couleur) {
   const valeursMaintenant = [];
   const ronds = [];
   for (const point of maintenant) {
-    const date = new Date(point.t);
-    jours.push(date.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')); // "lun." → "lun"
-    titres.push(date.toLocaleDateString('fr-FR', { weekday: 'long' }));
+    const date = new Date(point.t); // en heure UTC dans l'API : affichée à l'heure de Paris (FUSEAU, js/donnees.js)
+    jours.push(date.toLocaleDateString('fr-FR', { weekday: 'short', timeZone: FUSEAU }).replace('.', '')); // "lun." → "lun"
+    titres.push(date.toLocaleDateString('fr-FR', { weekday: 'long', timeZone: FUSEAU }));
     valeursMaintenant.push(point.v);
     ronds.push(0);             // pas de rond…
   }
@@ -43,7 +43,7 @@ function dessinerComparaison(conteneur, avant, maintenant, couleur) {
   degrade.addColorStop(1, couleur + '00');
 
   // Cadrage vertical : 20 % autour de la moyenne des 2 semaines (moyenne : js/donnees.js)
-  const milieu = (moyenne(avant) + moyenne(maintenant)) / 2;
+  const milieu = (calculerMoyenne(avant) + calculerMoyenne(maintenant)) / 2;
 
   new Chart(toile, {
     type: 'line',
@@ -85,7 +85,7 @@ function dessinerComparaison(conteneur, avant, maintenant, couleur) {
         tooltip: {
           callbacks: {
             title: (elements) => titres[elements[0].dataIndex],                                   // "lundi"
-            label: (contexte) => contexte.dataset.label + ' : ' + enTexte(contexte.parsed.y) + ' %', // "Cette semaine : 15,6 %"
+            label: (contexte) => contexte.dataset.label + ' : ' + nombreEnTexte(contexte.parsed.y) + ' %', // "Cette semaine : 15,6 %"
           },
         },
       },
@@ -96,7 +96,7 @@ function dessinerComparaison(conteneur, avant, maintenant, couleur) {
           suggestedMax: milieu * 1.2,
           grid: { color: '#f5efe61a' },                         // lignes de repère très pâles
           border: { display: false },
-          ticks: { maxTicksLimit: 4, callback: (nombre) => enTexte(nombre) + ' %' }, // "16 %"
+          ticks: { maxTicksLimit: 4, callback: (nombre) => nombreEnTexte(nombre) + ' %' }, // "16 %"
         },
       },
     },

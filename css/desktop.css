@@ -16,8 +16,10 @@
   .page-accueil .vague { height: 80px; }
   .page-accueil .fleurs { max-width: 960px; }
   .page-accueil .fleurs h2 { font-size: 26px; }
-  .page-accueil .carte-fleur img { width: 170px; height: 128px; } /* toujours un cadre 4 / 3 */
   .page-accueil .boutons-accueil .bouton { padding: 16px 40px; font-size: 24px; }
+
+  /* Les photos des fleurs (accueil et dashboard) : un cadre 4 / 3 plus grand (css/commun.css) */
+  .photo-fleur { width: 170px; height: 128px; }
 
   /* ---------- Dashboard : fond --anis, tuiles en grille de 3 colonnes ---------- */
   .page-dashboard { background: var(--anis); }
@@ -26,7 +28,8 @@
   /* 3 colonnes égales (le style des tuiles est dans css/dashboard.css) :
        ligne 1 : Qualité du sol + Humidité + Température (les mesures actuelles)
        ligne 2 : Évolution : les onglets au milieu, puis les 3 courbes
-       ligne 3 : Cette semaine, tout en bas, sur toute la largeur */
+       ligne 3 : Cette semaine, sur toute la largeur
+       ligne 4 : Les plantes de la parcelle, tout en bas, sur toute la largeur */
   .page-dashboard .grille-mesures {
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
@@ -35,7 +38,8 @@
   }
   .page-dashboard #qualite { grid-column: auto; } /* sur tablette elle prenait 2 colonnes : ici, une seule */
   .page-dashboard .evolution,
-  .page-dashboard #comparaison { grid-column: 1 / -1; } /* de la 1re à la dernière colonne */
+  .page-dashboard #comparaison,
+  .page-dashboard #plantes { grid-column: 1 / -1; } /* de la 1re à la dernière colonne */
 
   /* Évolution : sa propre grille de 3 colonnes, alignée sur celle du dessus */
   .page-dashboard .evolution {
@@ -46,7 +50,13 @@
   /* 3 tuiles côte à côte et des unités longues ("mS/cm") : le chiffre suit la largeur de l'écran.
      clamp(mini, idéal, maxi) : 4vw = 4 % de la largeur de l'écran, jamais moins de 40px ni plus de 52px */
   .page-dashboard .tuile-evolution .valeur { font-size: clamp(40px, 4vw, 52px); }
-  .page-dashboard .tuile-comparaison { margin-top: 24px; }
+  .page-dashboard .tuile-comparaison,
+  .page-dashboard .tuile-plantes { margin-top: 24px; }
+  /* Les 3 espèces côte à côte : chaque carte passe en colonne (la photo au-dessus du texte),
+     la photo garde son format 4 / 3 mais prend toute la largeur de la carte */
+  .page-dashboard .liste-plantes { grid-template-columns: repeat(3, 1fr); }
+  .page-dashboard .carte-plante { flex-direction: column; align-items: stretch; }
+  .page-dashboard .carte-plante .photo-fleur { width: 100%; height: auto; aspect-ratio: 4 / 3; }
 
   /* Les titres : 3 tuiles côte à côte, la taille suit la largeur de l'écran
      (clamp : 2,3 % de la largeur, jamais moins de 24px ni plus de 30px), sinon "Température" dépasserait.
@@ -66,7 +76,5 @@
   .page-dashboard .onglets { background: var(--brun); }
   .page-dashboard .pied-dashboard a:focus-visible { outline-color: var(--brun); } /* contour clavier visible sur l'anis */
 
-
-  /* ---------- AR : panneau et bulles moins larges que l'écran ---------- */
-  .mode-ar #panneau { }
+  /* AR : rien à changer sur grand écran, sa mise en page s'adapte déjà toute seule (css/ar.css) */
 }

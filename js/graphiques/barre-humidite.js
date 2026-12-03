@@ -4,13 +4,13 @@
 //   min    (pointillés crème) = seuil "sol sec" (soil_status.min, ex. 5 %)
 // Seule la ligne de l'humidité actuelle est en couleur : la couleur dit tout de suite si ça va.
 // Les 3 nombres de l'axe sont écrits en gros, à côté de leur ligne : pas besoin de légende.
-// Mobile + desktop. Utilisé par dashboard.js. Chart.js doit être chargé avant (dashboard.html).
+// Mobile + desktop. Utilisé par js/dashboard.js. Chart.js doit être chargé avant (dashboard.html).
 
-// couleur : la couleur de l'état de l'humidité, ex. '#a9cf6e' (vert), donnée par dashboard.js
+// couleur : la couleur de l'état de l'humidité, ex. '#a9cf6e' (vert), donnée par js/dashboard.js
 function dessinerBarreHumidite(conteneur, valeur, min, max, couleur) {
   const toile = conteneur.querySelector('canvas');
 
-  // dashboard.js redessine toutes les minutes : on efface d'abord l'ancien graphique,
+  // js/dashboard.js redessine toutes les minutes : on efface d'abord l'ancien graphique,
   // sinon Chart.js refuse de dessiner ("Canvas is already in use")
   const ancien = Chart.getChart(toile);
   if (ancien) ancien.destroy();
@@ -42,7 +42,7 @@ function dessinerBarreHumidite(conteneur, valeur, min, max, couleur) {
           grid: { display: false },
           border: { display: false },                   // pas de trait vertical à gauche (comme les autres courbes)
           ticks: {
-            // 2px de plus que les autres graphiques (Chart.defaults.font.size, réglé dans dashboard.js) :
+            // 2px de plus que les autres graphiques (Chart.defaults.font.size, réglé dans js/dashboard.js) :
             // il n'y a que 3 nombres, on peut les écrire en gros
             font: { size: Chart.defaults.font.size + 2, weight: 800 },
             // chaque nombre de la couleur de sa ligne

@@ -4,20 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ground Checker · Informations</title>
+  <!-- L'icône de l'onglet du navigateur : la fleur du logo -->
+  <link rel="icon" href="assets/images/logo/fleur.png">
 
-  <!-- ?v=20 = NUMÉRO DE VERSION des fichiers (comme dans ar.html) : le téléphone garde les fichiers
-       en mémoire. Si l'adresse change (v=20 → v=21), il est obligé de les retélécharger.
+  <!-- ?v=23 = NUMÉRO DE VERSION des fichiers (comme dans ar.html) : le téléphone garde les fichiers
+       en mémoire. Si l'adresse change (v=23 → v=24), il est obligé de les retélécharger.
        À FAIRE à chaque mise en ligne : augmenter le numéro partout (ici ET dans ar.html) -->
   <!-- Styles : tokens de la maquette, base commune, page, puis version desktop -->
-  <link rel="stylesheet" href="css/variables.css?v=20">
-  <link rel="stylesheet" href="css/commun.css?v=20">
-  <link rel="stylesheet" href="css/dashboard.css?v=20">
-  <link rel="stylesheet" href="css/desktop.css?v=20" media="(min-width: 768px)">
+  <link rel="stylesheet" href="css/variables.css?v=23">
+  <link rel="stylesheet" href="css/commun.css?v=23">
+  <link rel="stylesheet" href="css/dashboard.css?v=23">
+  <link rel="stylesheet" href="css/desktop.css?v=23" media="(min-width: 768px)">
 </head>
 <body class="page-dashboard">
 
   <header class="entete-dashboard">
-    <!-- Le rond brun avec la flèche "<" (le logo logo-gc.svg n'existe pas encore dans assets) -->
+    <!-- Le rond brun avec la flèche "<" : retour à l'accueil -->
     <a class="bouton-retour" href="index.html" aria-label="Retour à l'accueil"></a>
 
     <h1>Informations</h1>
@@ -46,10 +48,10 @@
          L'aide : quand on passe la souris sur le "?" (ou qu'on le touche), une bulle explique la mesure
          et dit avec quelle unité elle est mesurée (tout est en CSS : .aide dans css/dashboard.css).
          aria-describedby relie le "?" à sa bulle : un lecteur d'écran lit l'explication.
-         data-metric = la grandeur de l'API dont la valeur va dans le gros chiffre (dashboard.js).
-         data-etat = "bien", "bof" ou "critique", ajouté par dashboard.js :
+         data-metric = la grandeur de l'API dont la valeur va dans le gros chiffre (js/dashboard.js).
+         data-etat = "bien", "bof" ou "critique", ajouté par js/dashboard.js :
          le chiffre et la courbe prennent la couleur de l'état (vert, jaune ou rouge).
-         aria-busy="true" pendant le 1er chargement (dashboard.js le passe à false) -->
+         aria-busy="true" pendant le 1er chargement (js/dashboard.js le passe à false) -->
     <div class="grille-mesures" aria-busy="true">
 
       <!-- 1. Qualité du sol : l'humidité exacte, le verdict ("Le sol va bien") et le schéma en 3 zones -->
@@ -229,6 +231,26 @@
           <canvas></canvas>
         </div>
       </section>
+
+      <!-- 6. Les plantes de la parcelle : TOUTES les plantes renvoyées par l'API pour notre tracker.
+           Une carte par plante, créée par la même fonction (creerCartePlante dans js/composants.js) -->
+      <section class="tuile tuile-plantes" id="plantes">
+        <div class="entete-tuile">
+          <h2 class="titre-tuile"><span class="icone icone-plantes" aria-hidden="true"></span>Les plantes de la parcelle</h2>
+          <div class="aide">
+            <button class="bouton-aide" type="button" aria-describedby="aide-plantes">
+              <img src="assets/icons/aide.svg" alt="Aide : les plantes de la parcelle">
+            </button>
+            <p class="bulle-aide" id="aide-plantes" role="tooltip">
+              Les plantes de la parcelle, toutes mesurées par la même sonde.
+              Chaque plante a sa propre zone d'humidité idéale : le verdict peut changer d'une plante à l'autre.
+            </p>
+          </div>
+        </div>
+        <ul class="liste-plantes" id="liste-plantes">
+          <li>Chargement des plantes…</li>
+        </ul>
+      </section>
     </div>
   </main>
 
@@ -241,14 +263,14 @@
   <!-- Scripts avec 'defer' : téléchargés en parallèle sans bloquer l'affichage, exécutés dans l'ordre -->
   <!-- Chart.js (librairie de graphiques) EN PREMIER : les fichiers js/graphiques/ s'en servent -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-  <script src="config_API.js?v=20" defer></script>
-  <script src="js/donnees.js?v=20" defer></script>
-  <script src="js/composants.js?v=20" defer></script>
-  <script src="js/graphiques/qualite-sol.js?v=20" defer></script>
-  <script src="js/graphiques/barre-humidite.js?v=20" defer></script>
-  <script src="js/graphiques/jauge-temperature.js?v=20" defer></script>
-  <script src="js/graphiques/evolution.js?v=20" defer></script>
-  <script src="js/graphiques/comparaison.js?v=20" defer></script>
-  <script src="dashboard.js?v=20" defer></script>
+  <script src="js/config_API.js?v=23" defer></script>
+  <script src="js/donnees.js?v=23" defer></script>
+  <script src="js/composants.js?v=23" defer></script>
+  <script src="js/graphiques/qualite-sol.js?v=23" defer></script>
+  <script src="js/graphiques/barre-humidite.js?v=23" defer></script>
+  <script src="js/graphiques/jauge-temperature.js?v=23" defer></script>
+  <script src="js/graphiques/evolution.js?v=23" defer></script>
+  <script src="js/graphiques/comparaison.js?v=23" defer></script>
+  <script src="js/dashboard.js?v=23" defer></script>
 </body>
 </html>

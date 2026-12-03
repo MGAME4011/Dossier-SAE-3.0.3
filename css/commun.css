@@ -8,9 +8,6 @@ h1, h2, h3 { font-family: var(--police-titre); }
 /* Les boutons et champs de formulaire n'héritent pas de la police tout seuls */
 button, input, select, textarea { font-family: inherit; }
 
-/* ---------- Logo G.C (lien vers l'accueil) ---------- */
-.logo { }
-
 /* ---------- Boutons ---------- */
 /* pilule verte, texte clair (ex. "Réalité Augmentée", "Informations de la parcelle") */
 .bouton {
@@ -46,4 +43,25 @@ button, input, select, textarea { font-family: inherit; }
   height: 40px;
   margin-top: -1px;   /* remonte d'1 pixel sur l'en-tête : pas de fine ligne entre les deux */
   fill: var(--creme); /* la couleur du dessin = celle de l'en-tête */
+}
+
+/* ---------- Photo d'une fleur (cartes de l'accueil ET du dashboard) ----------
+   La même photo, au même format, sur les 2 pages (créée par creerPhotoFleur dans js/composants.js).
+   Un cadre de taille fixe, le même pour toutes les fleurs : un carré sur téléphone, plus large que haut ensuite.
+   object-fit: cover = la photo remplit tout le cadre sans être déformée : ce qui dépasse est coupé.
+   La partie gardée (object-position) est choisie pour chaque fleur : le "cadrage" de la liste FLEURS (js/donnees.js) */
+.photo-fleur {
+  flex-shrink: 0; /* la photo garde sa taille : c'est le texte à côté qui s'adapte */
+  width: 110px; height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+/* Petit téléphone (moins de 360px) : un peu plus petite */
+@media (max-width: 359px) {
+  .photo-fleur { width: 90px; height: 90px; }
+}
+/* Tablette (768px et plus) : un cadre plus large que haut (4 / 3), comme sur la maquette.
+   Ordinateur (1024px et plus) : encore plus grand, dans css/desktop.css */
+@media (min-width: 768px) {
+  .photo-fleur { width: 150px; height: 112px; }
 }

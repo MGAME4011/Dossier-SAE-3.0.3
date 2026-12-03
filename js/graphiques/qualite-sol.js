@@ -7,10 +7,10 @@
 //   - un curseur rond montre l'humidité actuelle, avec sa valeur dans une bulle au-dessus
 // Pas de Chart.js ici : c'est du HTML (dashboard.html) et du CSS (css/dashboard.css).
 // Le JS ne fait que régler la taille des zones, l'endroit où la couleur change, et la position du curseur.
-// Mobile + desktop. Utilisé par dashboard.js.
+// Mobile + desktop. Utilisé par js/dashboard.js.
 
 // etatSol = plant.soil_status : { state: 'ok', moisture: 15.2, min: 5, max: 25, … }
-// limites = les limites de l'humidité (LIMITES.soil_moisture dans dashboard.js) : { tresBas: 3, bas: 5, haut: 25, tresHaut: 30 }
+// limites = les limites de l'humidité (LIMITES.soil_moisture dans js/dashboard.js) : { tresBas: 3, bas: 5, haut: 25, tresHaut: 30 }
 function dessinerQualiteSol(conteneur, etatSol, limites) {
   const zoneSec = conteneur.querySelector('.zone-sec');
   const zoneIdeal = conteneur.querySelector('.zone-ideal');
@@ -44,5 +44,5 @@ function dessinerQualiteSol(conteneur, etatSol, limites) {
 
   const curseur = conteneur.querySelector('.curseur');
   curseur.style.left = position + '%';
-  curseur.querySelector('.curseur-valeur').textContent = enTexte(etatSol.moisture) + ' %'; // js/donnees.js
+  curseur.querySelector('.curseur-valeur').textContent = nombreEnTexte(etatSol.moisture) + ' %'; // js/donnees.js
 }

@@ -1,6 +1,7 @@
-// Morceaux d'interface réutilisés par plusieurs pages (création d'éléments HTML et 3D).
-// Utilisé par : accueil.js, dashboard.js, ar.js
-// Mobile + desktop. À charger APRÈS config_API.js et js/donnees.js.
+// Les morceaux de page créés en JavaScript : une fonction = un morceau, réutilisé pour chaque élément d'une liste.
+// Utilisé par : js/accueil.js (cases des parcelles, cartes des fleurs), js/dashboard.js (cartes des plantes)
+// (Les objets 3D du mode AR sont à part, dans js/ar-3d.js)
+// À charger APRÈS js/config_API.js et js/donnees.js.
 
 // Accueil : une case de la grille T01 → T10, avec le nom court de la parcelle ("T08")
 // Notre parcelle (MON_TRACKER, T03) reçoit la classe "active" : elle est en saumon (css/accueil.css)
@@ -19,26 +20,30 @@ function creerCaseParcelle(parcelle) {
   return caseParcelle;
 }
 
+// Accueil ET dashboard : la photo d'une espèce, recadrée (même photo, même format sur les 2 pages).
+// La taille du cadre est dans css/commun.css (.photo-fleur), le cadrage dans la liste FLEURS (js/donnees.js)
+// espece = plant.species de l'API : { slug, common_name, photo: { thumbnails, alt_text, attribution } }
+function creerPhotoFleur(espece) {
+  const photo = document.createElement('img');
+  photo.className = 'photo-fleur';
+  photo.src = espece.photo.thumbnails['320'];           // la photo en petit (320 px de large) : plus rapide à charger
+  photo.alt = espece.photo.alt_text;                    // la description de la photo, lue par les lecteurs d'écran
+  photo.style.objectPosition = ficheFleur(espece).cadrage; // la partie de la photo qu'on garde (ex. '50% 15%')
+  // Les photos viennent de Wikimedia Commons : leur licence demande de citer l'auteur.
+  // title = une bulle qui s'affiche quand la souris passe sur la photo (rien d'écrit sous le texte)
+  photo.title = espece.photo.attribution;               // ex. "Photo : Pancrat · CC BY-SA 3.0 · Wikimedia Commons"
+  return photo;
+}
+
 // Accueil : la carte d'une fleur ("Retrouvez ces fleurs dans cette parcelle")
 //   <article class="carte-fleur">  photo à gauche | nom (jaune) + description à droite
-// espece = plant.species de l'API : { common_name: 'Ciste de Crète', photo: { thumbnails, alt_text, attribution }, … }
-// description = le texte court écrit pour la maquette, cadrage = la partie de la photo à garder
-// (les 2 viennent de la liste FLEURS dans accueil.js)
-function creerCarteFleur(espece, description, cadrage) {
+// espece = plant.species de l'API ; la description vient de la liste FLEURS (js/donnees.js)
+function creerCarteFleur(espece) {
   const carte = document.createElement('article');
   carte.className = 'carte-fleur';
 
   // La photo vient de l'API. Certaines espèces n'en ont pas : alors la carte n'a que du texte
-  if (espece.photo) {
-    const photo = document.createElement('img');
-    photo.src = espece.photo.thumbnails['320']; // la photo en petit (320 px de large) : plus rapide à charger
-    photo.alt = espece.photo.alt_text;          // la description de la photo, lue par les lecteurs d'écran
-    photo.style.objectPosition = cadrage;       // la partie de la photo qu'on garde dans le cadre (ex. '50% 15%')
-    // Les photos viennent de Wikimedia Commons : leur licence demande de citer l'auteur.
-    // title = une bulle qui s'affiche quand la souris passe sur la photo (rien d'écrit sous le texte)
-    photo.title = espece.photo.attribution;     // ex. "Photo : Pancrat · CC BY-SA 3.0 · Wikimedia Commons"
-    carte.append(photo);
-  }
+  if (espece.photo) carte.append(creerPhotoFleur(espece));
 
   const texte = document.createElement('div');
   texte.className = 'texte-fleur';
@@ -47,124 +52,52 @@ function creerCarteFleur(espece, description, cadrage) {
   nom.textContent = espece.common_name;
 
   const paragraphe = document.createElement('p');
-  paragraphe.textContent = description;
+  paragraphe.textContent = ficheFleur(espece).texte;
 
   texte.append(nom, paragraphe);
   carte.append(texte);
   return carte;
 }
 
-// ================= AR : objets 3D (A-Frame) =================
-// Unité : 1 = la largeur du tracker. Les objets sont accrochés au tracker par ar.js.
-//
-// LA TECHNIQUE : le texte 3D d'A-Frame ne connaît ni les accents, ni le "°", ni notre police,
-// et ses rectangles n'ont pas de coins arrondis. Alors on DESSINE chaque carte sur un <canvas>
-// (une image qu'on dessine en JS, comme dans Paint), puis on COLLE ce dessin sur un plan 3D.
-// Les 3 étapes : creerToile() → ecrire() → creerPlan3D()
+// Dashboard : la carte d'UNE espèce de la parcelle, avec ses plants. La même fonction sert pour toutes les espèces
+// (js/dashboard.js l'appelle dans une boucle). Les 2 Cistes de Crète de T03 ont donc une seule carte.
+//   <li class="carte-plante" data-etat="bien">  photo | Ciste de Crète / Ladanum · CIS-03, Pétale · CIS-04 / Le sol va bien / Humidité idéale : 5 à 25 %
+// groupe = un groupe de regrouperParEspece (js/donnees.js) : { espece, plants: [fiches de l'API GET /plants/{code}] }
+// etat = "bien", "bof" ou "critique" (calculé par js/dashboard.js) : le verdict prend la couleur de l'état
+function creerCartePlante(groupe, etat) {
+  const carte = document.createElement('li');
+  carte.className = 'carte-plante';
+  if (etat) carte.dataset.etat = etat; // même système de couleurs que les tuiles (css/dashboard.css)
 
-const PIXELS_PAR_UNITE = 400;           // netteté : 400 pixels pour 1 largeur de tracker
-const POLICE = '"Bricolage Grotesque"'; // la police du site (css/variables.css)
-const CREME = '#f5efe6';                // --texte-clair
+  // La même photo que sur l'accueil, au même format
+  if (groupe.espece.photo) carte.append(creerPhotoFleur(groupe.espece));
 
-// Étape 1 : une toile (canvas) avec un fond brun aux coins arrondis
-// largeur et hauteur en unités 3D (1 = largeur du tracker)
-function creerToile(largeur, hauteur) {
-  const toile = document.createElement('canvas');
-  toile.width = largeur * PIXELS_PAR_UNITE;
-  toile.height = hauteur * PIXELS_PAR_UNITE;
+  const texte = document.createElement('div');
 
-  const ctx = toile.getContext('2d');
-  ctx.fillStyle = 'rgba(46, 34, 28, 0.92)'; // --brun, un peu transparent
-  ctx.beginPath();
-  ctx.roundRect(0, 0, toile.width, toile.height, 50); // 50 = rayon des coins arrondis
-  ctx.fill();
-  return toile;
-}
+  const nom = document.createElement('h3');
+  nom.textContent = groupe.espece.common_name;             // "Ciste de Crète"
 
-// Étape 2 : écrire une ligne de texte sur la toile
-// x, y : position en pixels (y = la ligne de base du texte)
-// police : comme en CSS, ex. '800 80px "Bricolage Grotesque"'
-// alignement : 'left' (x = début du texte) ou 'center' (x = milieu du texte)
-function ecrire(toile, texte, x, y, police, couleur, alignement = 'left') {
-  const ctx = toile.getContext('2d');
-  ctx.font = police;
-  ctx.fillStyle = couleur;
-  ctx.textAlign = alignement;
-  // le dernier nombre = largeur maximum : un texte trop long est resserré pour tenir dans la carte
-  ctx.fillText(texte, x, y, toile.width - 60);
-}
+  // Le nom et le code de chaque plant de cette espèce : "Ladanum · CIS-03, Pétale · CIS-04"
+  const noms = [];
+  for (const plant of groupe.plants) {
+    noms.push(plant.name + ' · ' + plant.code);
+  }
+  const codes = document.createElement('p');
+  codes.className = 'code-plante';
+  codes.textContent = noms.join(', ');                     // join = la liste mise bout à bout, séparée par ", "
 
-// Étape 3 : coller la toile sur un plan 3D
-function creerPlan3D(toile, largeur, hauteur, position) {
-  const plan = document.createElement('a-plane');
-  plan.setAttribute('width', largeur);
-  plan.setAttribute('height', hauteur);
-  plan.setAttribute('position', position);
-  // src = le dessin ; transparent = les coins arrondis restent vides ; flat = pas d'ombre, couleurs exactes
-  plan.setAttribute('material', { src: toile, transparent: true, shader: 'flat' });
-  return plan;
-}
+  // Chaque espèce a SA zone d'humidité idéale (dans l'API) : le verdict peut changer d'une espèce à l'autre.
+  // Les plants d'une même espèce ont la même sonde et la même zone : le 1er suffit
+  const sol = groupe.plants[0].soil_status;
+  const verdict = document.createElement('p');
+  verdict.className = 'verdict-plante';
+  verdict.textContent = messageSol(sol).titre;             // js/donnees.js : "Le sol va bien"
 
-// Écran 3 : une bulle de donnée, comme sur la maquette
-// "🌡 Température" en petit, "13,2 °C" en gros, et un point brun en dessous
-// icone : un emoji ; libelle et valeur : du texte ; position : "x y z"
-function creerBulle(icone, libelle, valeur, position) {
-  const bulle = document.createElement('a-entity');
-  bulle.setAttribute('position', position);
+  const zone = document.createElement('p');
+  zone.className = 'zone-plante';
+  zone.textContent = 'Humidité idéale : ' + sol.min + ' à ' + sol.max + ' %';
 
-  const toile = creerToile(1.2, 0.5); // = 480 x 200 pixels
-  ecrire(toile, icone + ' ' + libelle, 36, 75, '700 46px ' + POLICE, CREME);
-  ecrire(toile, valeur, 36, 165, '800 76px ' + POLICE, CREME);
-
-  // Le point posé sur la plante : un disque brun plat
-  const point = document.createElement('a-circle');
-  point.setAttribute('radius', 0.07);
-  point.setAttribute('position', '0 -0.4 0');
-  point.setAttribute('material', { color: '#2e221c', shader: 'flat' });
-
-  bulle.append(creerPlan3D(toile, 1.2, 0.5, '0 0 0'), point);
-  return bulle;
-}
-
-// Écrans 2 et 3 : la carte "Parcelle T03 / Le sol va bien / Il faut continuer de l'entretenir !"
-// Classe "carte-panneau" : remplir() (ar.js) la remplace quand le vrai message arrive
-function creerCartePanneau(titre, conseil) {
-  const toile = creerToile(2.6, 1); // = 1040 x 400 pixels
-  const milieu = toile.width / 2;
-
-  // la pilule verte "Parcelle T03"
-  const ctx = toile.getContext('2d');
-  ctx.fillStyle = '#216b52'; // --vert
-  ctx.beginPath();
-  ctx.roundRect(milieu - 210, 30, 420, 90, 45);
-  ctx.fill();
-
-  ecrire(toile, 'Parcelle T03', milieu, 92, '700 50px ' + POLICE, '#ffffff', 'center');
-  ecrire(toile, titre, milieu, 225, '800 84px ' + POLICE, CREME, 'center');
-  ecrire(toile, conseil, milieu, 315, '700 46px ' + POLICE, CREME, 'center');
-
-  const carte = creerPlan3D(toile, 2.6, 1, '0 0 0');
-  carte.setAttribute('class', 'carte-panneau');
+  texte.append(nom, codes, verdict, zone);
+  carte.append(texte);
   return carte;
-}
-
-// Écrans 2 et 3 : le panneau = la carte + la petite étiquette "… Recherche en cours" (écran 2 seulement)
-function creerPanneauEtat() {
-  const panneau = document.createElement('a-entity');
-  panneau.setAttribute('class', 'panneau');
-
-  const toile = creerToile(1.6, 0.22);
-  ecrire(toile, '… Recherche en cours', toile.width / 2, 60, '700 44px ' + POLICE, '#c9d84e', 'center'); // --anis
-  const recherche = creerPlan3D(toile, 1.6, 0.22, '0 -0.65 0');
-  recherche.setAttribute('class', 'recherche');
-
-  panneau.append(creerCartePanneau('Analyse du sol…', ''), recherche);
-  return panneau;
-}
-
-// Les autres parcelles du jardin : une étiquette avec leur nom
-function creerEtiquette(texte, position) {
-  const toile = creerToile(1.2, 0.3);
-  ecrire(toile, texte, toile.width / 2, 78, '700 44px ' + POLICE, CREME, 'center');
-  return creerPlan3D(toile, 1.2, 0.3, position);
 }

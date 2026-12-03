@@ -1,34 +1,39 @@
 // Mode AR (ar.html) : 3 écrans sur la MÊME page, la caméra reste allumée du début à la fin
 //   etat-scan ──(tracker T03 vu)──▶ etat-detecte ──(1,5 s)──▶ etat-donnees
 //       ▲─────────────────────(tracker perdu)──────────────────────┘
-// Scripts nécessaires avant : config_API.js, js/donnees.js (GRANDEURS, messageSol),
-// js/composants.js (creerPanneauEtat, creerCartePanneau, creerBulle, creerEtiquette)
+// Les mesures sont relues toutes les minutes, comme sur le dashboard.
+// Scripts nécessaires avant : js/config_API.js (lireApi, formater), js/donnees.js (GRANDEURS, messageSol),
+// js/ar-3d.js (les objets 3D : panneau, bulles, étiquettes)
 
 const scene = document.querySelector('a-scene');
 const statut = document.querySelector('#statut'); // la bulle verte de l'écran 1
 const CONSIGNE = 'Capturez le tracker correspondant à votre parcelle';
+const CONSEIL = 'Toujours rien ? Approchez-vous à 40-50 cm du tracker T03, avec assez de lumière, puis reculez doucement.';
 
-// Où poser les bulles 3D, et leur icône (un emoji, comme sur la maquette).
+// Une bulle 3D par mesure de la sonde (les mêmes mesures que le dashboard) : son icône (un fichier SVG),
+// la couleur de l'icône, sa position, et la position du point noir posé sur le tracker (relié à la bulle par un trait).
 // Repère du tracker : 1 = largeur du tracker, +Y vers le haut, +Z vers vous,
 // -Z derrière le tracker (vers la parcelle). À régler sur place.
 // Plus une bulle est LOIN du tracker, plus elle tremble : un petit tremblement du tracker
 // devient un grand mouvement au bout du "bras". D'où des z entre -0.5 et -0.8.
 const BULLES = [
-  { sensor: 'soil_temperature', couleur: '#AECE85', icone: 'assets/icons/healthicons--thermometer.svg',  position: '1.3 1.1 -0.5',   point: '0.35 0.3 0' },
-  { sensor: 'soil_moisture',    couleur: '#E7AB78', icone: 'assets/icons/uix-solid--rain-drop.svg',      position: '-1.3 0.8 -0.5',  point: '-0.35 0.3 0' },
-  { sensor: 'soil_EC',          couleur: '#DC7571', icone: 'assets/icons/energy-icons--wave-20-bold.svg', position: '1.3 -0.2 -0.8',  point: '0.35 -0.3 0' },
-  { sensor: 'soil_pore_EC',     couleur: '#F2D570', icone: 'assets/icons/icone_conductivite.svg',        position: '-1.3 -0.2 -0.8', point: '-0.35 -0.3 0' },
+  { sensor: 'soil_temperature', couleur: '#AECE85', icone: 'assets/icons/healthicons--thermometer.svg',          position: '1.3 1.1 -0.5',   point: '0.35 0.3 0' },
+  { sensor: 'soil_moisture',    couleur: '#E7AB78', icone: 'assets/icons/uix-solid--rain-drop.svg',              position: '-1.3 0.8 -0.5',  point: '-0.35 0.3 0' },
+  { sensor: 'soil_EC',          couleur: '#DC7571', icone: 'assets/icons/energy-icons--wave-20-bold.svg',        position: '1.3 -0.2 -0.8',  point: '0.35 -0.3 0' },
+  { sensor: 'soil_pore_EC',     couleur: '#F2D570', icone: 'assets/icons/icone_conductivite.svg',                position: '-1.3 -0.2 -0.8', point: '-0.35 -0.3 0' },
+  { sensor: 'epsilon',          couleur: '#E07A6F', icone: 'assets/icons/garden--lightning-bolt-fill-20.svg',    position: '0.9 1.9 -0.6',   point: '0.2 0.4 0' },
 ];
-const POINT_QUALITE = '0 0.4 0';
 
-// La qualité du sol n'est pas une mesure de capteur : elle a sa propre bulle
+// La qualité du sol n'est pas une mesure de capteur : elle a sa propre bulle (en haut à gauche)
 const QUALITES = { ok: 'Bonne', dry: 'Sol sec', wet: 'Trop humide' };
-const POSITION_QUALITE = '0 1.8 -0.6';
+const POSITION_QUALITE = '-0.9 1.9 -0.6';
+const POINT_QUALITE = '-0.2 0.4 0';
 const ICONE_QUALITE = 'assets/icons/at-icons--ground.svg';
 const COULEUR_QUALITE = '#F2D570';
 
-let ancreT03 = null; // l'ancre de NOTRE tracker (créée par creerAncre)
-let visible = null;  // le tracker visé en ce moment
+let ancreT03 = null;  // l'ancre de NOTRE tracker (créée par creerAncre)
+let visible = null;   // le tracker visé en ce moment
+let codePlant = null; // le code du 1er plant de T03 (ex. "CIS-03") : on relit ses mesures toutes les minutes
 
 const scenePrete = new Promise((ok) => {
   if (scene.hasLoaded) ok();
@@ -63,14 +68,15 @@ async function demarrerAR() {
   systeme.imageTargetSrc = pack.mind.file_url;
   systeme.start(); // ← LA CAMÉRA S'ALLUME ICI (le navigateur demande l'autorisation)
   statut.textContent = CONSIGNE;
+  setTimeout(conseillerSiRienTrouve, 20 * 1000); // au bout de 20 s sans tracker : un conseil
 
-  // Les mesures de T03 : UNE seule requête, pendant que l'utilisateur vise
+  // Les mesures de T03, pendant que l'utilisateur vise, puis toutes les minutes
   // (tous les plants de T03 sont mesurés par la même sonde : le 1er suffit)
   const notre = pack.targets.find((cible) => cible.tracker.slug === MON_TRACKER);
-  const plant = await lireApi('/plants/' + notre.plants[0].code); // 1. on déclare plant
-  await remplir(plant);                                           // 2. puis on l'utilise
+  codePlant = notre.plants[0].code;
+  await mettreAJourMesures();
+  setInterval(mettreAJourMesures, 60 * 1000);
 }
-
 
 // Repère d'une ancre : origine au centre du tracker, largeur du tracker = 1, +Z sort du bois
 function creerAncre(cible) {
@@ -91,12 +97,12 @@ function creerAncre(cible) {
     cadre.setAttribute('color', '#c9d84e'); // --anis
     cadre.setAttribute('visible', false);
 
-    // Écrans 2 et 3 : le panneau d'information EN 3D, sous le tracker (js/composants.js)
+    // Écrans 2 et 3 : le panneau d'information EN 3D, sous le tracker (js/ar-3d.js)
     const panneau = creerPanneauEtat();
     panneau.setAttribute('position', '0 -1.2 0.2'); // sous le tracker, un peu vers vous
     panneau.setAttribute('visible', false);
 
-    // Écran 3 : le groupe des bulles, rempli par remplir() quand les mesures arrivent
+    // Écran 3 : le groupe des bulles, rempli par afficherMesuresAR quand les mesures arrivent
     const bulles = document.createElement('a-entity');
     bulles.setAttribute('class', 'bulles');
     bulles.setAttribute('visible', false);
@@ -112,104 +118,42 @@ function creerAncre(cible) {
   return ancre;
 }
 
-//PARTIE RESERVEE A LA MISE EN PLACE DES BULLES
-function chargerImage(src) {
-  return new Promise((ok, echec) => {
-    const img = new Image();
-    img.onload = () => ok(img);
-    img.onerror = () => echec(new Error('Icône introuvable : ' + src));
-    img.src = src;
-  });
-}
-
-// Repeint toutes les parties visibles de l'icône avec une seule couleur
-function colorer(img, couleur) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(img, 0, 0, 256, 256);
-  ctx.globalCompositeOperation = 'source-in';
-  ctx.fillStyle = couleur;
-  ctx.fillRect(0, 0, 256, 256);
-  return canvas;
-}
-
-async function creerBulleAvecIcone(icone, couleur, libelle, valeur, position) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 640;
-  canvas.height = 260;
-  const ctx = canvas.getContext('2d');
-
-  // Fond arrondi
-  ctx.fillStyle = 'rgba(46, 34, 28, 0.92)';
-  ctx.beginPath();
-  ctx.roundRect(0, 0, 640, 260, 40);
-  ctx.fill();
-
-  // Icône à gauche : (x, y, largeur, hauteur)
-  const img = await chargerImage(icone);
-  ctx.drawImage(colorer(img, couleur), 30, 60, 140, 140);
-
-  // Titre et donnée à droite (le dernier nombre limite la largeur)
-  ctx.fillStyle = '#f4d35e';
-  ctx.font = '700 44px "Bricolage Grotesque"';
-  ctx.fillText(libelle, 200, 105, 410);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 76px "Bricolage Grotesque"';
-  ctx.fillText(valeur, 200, 195, 410);
-
-  const bulle = document.createElement('a-image');
-  bulle.setAttribute('src', canvas.toDataURL());
-  bulle.setAttribute('width', 1.6);
-  bulle.setAttribute('height', 0.65);
-  bulle.setAttribute('position', position);
-  bulle.setAttribute('material', 'transparent: true; shader: flat');
-  return bulle;
-}
-
-// Un point noir fixé sur le tracker, relié par un trait au bas de sa bulle
-function creerPointAncre(positionPoint, positionBulle) {
-  const repere = document.createElement('a-entity');
-
-  const point = document.createElement('a-sphere');
-  point.setAttribute('radius', 0.05);
-  point.setAttribute('color', '#000000');
-  point.setAttribute('position', positionPoint);
-
-  const [x, y, z] = positionBulle.split(' ').map(Number);
-  const basBulle = x + ' ' + (y - 0.325) + ' ' + z; // 0.325 = moitié de la hauteur d'une bulle
-
-  const trait = document.createElement('a-entity');
-  trait.setAttribute('line', 'start: ' + positionPoint + '; end: ' + basBulle + '; color: #000000');
-
-  repere.append(point, trait);
-  return repere;
+// Relit les dernières mesures de T03 dans l'API et les affiche en 3D
+async function mettreAJourMesures() {
+  try {
+    const plant = await lireApi('/plants/' + codePlant);
+    await afficherMesuresAR(plant);
+  } catch (erreur) {
+    // L'API ne répond pas : on garde les dernières valeurs affichées, et on réessaie dans 1 minute
+    statut.textContent = "Les mesures n'ont pas pu être mises à jour : nouvel essai dans 1 minute.";
+  }
 }
 
 // Met les mesures dans le panneau 3D et dans les bulles 3D
- async function remplir(plant) {
-  // Le panneau : on remplace la carte "Analyse du sol…" par une carte avec le vrai message
+async function afficherMesuresAR(plant) {
+  // Le panneau : on remplace l'ancienne carte par une carte avec le message du moment
   const message = messageSol(plant.soil_status); // js/donnees.js
   const panneau = ancreT03.querySelector('.panneau');
   panneau.querySelector('.carte-panneau').remove();
   panneau.append(creerCartePanneau(message.titre, message.conseil));
 
-    // Une bulle par mesure
-  const groupe = ancreT03.querySelector('.bulles');
+  // Les bulles : d'abord toutes préparées (dessiner les icônes prend un peu de temps)…
+  const nouvelles = [];
   for (const bulle of BULLES) {
     const mesure = plant.latest.find((m) => m.sensor === bulle.sensor);
-    const valeur = formater(mesure).replace('.', ',');
-    groupe.append(await creerBulleAvecIcone(bulle.icone, bulle.couleur, GRANDEURS[bulle.sensor].libelle, valeur, bulle.position));
-    groupe.append(creerPointAncre(bulle.point, bulle.position));
+    const valeur = formater(mesure).replace('.', ','); // js/config_API.js : "11.9 °C" → "11,9 °C", "—" si pas de mesure
+    nouvelles.push(await creerBulleAvecIcone(bulle.icone, bulle.couleur, GRANDEURS[bulle.sensor].libelle, valeur, bulle.position));
+    nouvelles.push(creerPointAncre(bulle.point, bulle.position));
   }
 
   // La qualité du sol : une seule bulle, APRÈS la boucle
-  const qualite = QUALITES[plant.soil_status.state] ?? '-';
-  groupe.append(await creerBulleAvecIcone(ICONE_QUALITE, COULEUR_QUALITE, 'Qualité du sol', qualite, POSITION_QUALITE));
-  groupe.append(creerPointAncre(POINT_QUALITE, POSITION_QUALITE));
-}
+  const qualite = QUALITES[plant.soil_status.state] || '—';
+  nouvelles.push(await creerBulleAvecIcone(ICONE_QUALITE, COULEUR_QUALITE, 'Qualité du sol', qualite, POSITION_QUALITE));
+  nouvelles.push(creerPointAncre(POINT_QUALITE, POSITION_QUALITE));
 
+  // … puis elles remplacent les anciennes d'un seul coup : pas de bulles en double, pas de clignotement
+  ancreT03.querySelector('.bulles').replaceChildren(...nouvelles);
+}
 
 function trackerTrouve(cible) {
   visible = cible;
@@ -228,19 +172,41 @@ function trackerPerdu(cible) {
   changerEtat('scan');                                                        // retour écran 1
 }
 
+// Le tracker n'a toujours pas été trouvé : on explique quoi faire (au lieu de laisser la même phrase)
+function conseillerSiRienTrouve() {
+  if (visible === null && document.body.classList.contains('etat-scan')) statut.textContent = CONSEIL;
+}
+
 // Le cercle de chargement du viseur (classe "chargement" du body) s'arrête
 // quand MindAR est prêt à scanner… ou s'il y a une erreur
-function finChargement() {
+function cacherChargement() {
   document.body.classList.remove('chargement');
 }
-scene.addEventListener('arReady', finChargement);
+scene.addEventListener('arReady', cacherChargement);
 
+// Caméra refusée ou introuvable : on dit quoi faire
 scene.addEventListener('arError', () => {
-  finChargement();
+  cacherChargement();
   statut.textContent = 'Caméra inaccessible : autorisez-la et vérifiez que la page est en HTTPS.';
 });
 
+// On quitte la page (bouton retour, autre lien, onglet fermé) : on coupe la caméra.
+// Chaque "piste" de la vidéo est un flux de la caméra : on les arrête toutes
+function couperCamera() {
+  const video = scene.systems['mindar-image-system'].video; // la vidéo de la caméra, créée par MindAR
+  if (video && video.srcObject) {
+    for (const piste of video.srcObject.getTracks()) piste.stop();
+  }
+}
+window.addEventListener('pagehide', couperCamera);
+
+// Retour sur la page avec le bouton "précédent" du navigateur : la page revient de la mémoire
+// avec la caméra coupée. On la recharge pour rallumer la caméra
+window.addEventListener('pageshow', (evenement) => {
+  if (evenement.persisted) location.reload();
+});
+
 demarrerAR().catch((erreur) => {
-  finChargement();
-  statut.textContent = 'Erreur : ' + erreur.message;
+  cacherChargement();
+  statut.textContent = 'Impossible de lancer le mode AR (' + erreur.message + '). Vérifiez la connexion, puis rechargez la page.';
 });
