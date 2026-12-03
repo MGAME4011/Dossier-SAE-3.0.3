@@ -4,8 +4,20 @@
    Les règles du dashboard commencent par .page-dashboard : ce fichier est aussi chargé par l'accueil et l'AR */
 
 @media (min-width: 1024px) {
-  /* ---------- Accueil : logo G.C à gauche du titre, grille centrée ---------- */
-  .entete-accueil { }
+  /* ---------- Accueil : logo (la fleur) à gauche du titre, grille centrée ----------
+     Même disposition que sur tablette (css/accueil.css), en plus grand */
+  .page-accueil .entete-accueil { padding: 48px 32px 40px; }
+  .page-accueil .entete-accueil h1 { font-size: 80px; }
+  .page-accueil .entete-accueil .logo { width: 130px; height: 130px; }
+  .page-accueil .sous-titre { font-size: 22px; }
+  .page-accueil .nom-parcelle { font-size: 30px; }
+  .page-accueil .grille-parcelles { max-width: 600px; gap: 14px; }
+  .page-accueil .parcelle { font-size: 18px; }
+  .page-accueil .vague { height: 80px; }
+  .page-accueil .fleurs { max-width: 960px; }
+  .page-accueil .fleurs h2 { font-size: 26px; }
+  .page-accueil .carte-fleur img { width: 170px; height: 128px; } /* toujours un cadre 4 / 3 */
+  .page-accueil .boutons-accueil .bouton { padding: 16px 40px; font-size: 24px; }
 
   /* ---------- Dashboard : fond --anis, tuiles en grille de 3 colonnes ---------- */
   .page-dashboard { background: var(--anis); }

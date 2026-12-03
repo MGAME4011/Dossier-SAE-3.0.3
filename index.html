@@ -3,49 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Groundchecker</title>
-<!-- Styles de la maquette (communs, accueil, puis mise en page grand écran en dernier) -->
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/commun.css">
-  <link rel="stylesheet" href="css/accueil.css">
-  <link rel="stylesheet" href="css/desktop.css">
+  <title>Ground Checker · Accueil</title>
+  <!-- ?v=19 = NUMÉRO DE VERSION des fichiers (comme dans dashboard.html et ar.html) : le téléphone garde les fichiers
+       en mémoire. Si l'adresse change (v=19 → v=20), il est obligé de les retélécharger.
+       À chaque modification : changer le numéro partout (Ctrl+H : remplacer l'ancien par le nouveau) dans les 3 pages -->
+  <!-- Styles : les couleurs, les éléments communs, l'accueil, puis la mise en page grand écran en dernier -->
+  <link rel="stylesheet" href="css/variables.css?v=19">
+  <link rel="stylesheet" href="css/commun.css?v=19">
+  <link rel="stylesheet" href="css/accueil.css?v=19">
+  <link rel="stylesheet" href="css/desktop.css?v=19">
 </head>
-<!-- Maquette : "Écran d'accueil" (même page sur téléphone et ordinateur) -->
-<body class="dashboard page-accueil">
-  <header class="entete entete-accueil">
-    <!-- Ajout : logo G.C -->
-    <img class="logo" src="assets/images/logo/logo-gc.svg" alt="Ground Checker">
-    <h1 id="titre">GROUND CHECKER</h1>
-    <!-- Ajout : sous-titre de la maquette -->
-    <p class="sous-titre">Retrouvez les données de la parcelle <span id="nom-parcelle">T03</span> sur cette appli</p>
-    <!-- Réalité augmentée : accessible sur téléphone et ordinateur -->
-    <a class="bouton-ar" href="ar.html">Mode AR</a>
+<!-- Maquette "Écran d'accueil" : la même page sur téléphone, tablette et ordinateur, seule la mise en page change -->
+<body class="page-accueil">
+
+  <!-- 1. Le haut de la page (fond crème) : logo, titre, sous-titre et grille des parcelles -->
+  <header class="entete-accueil">
+    <div class="titre-accueil">
+      <!-- Le logo : une fleur dans un rond anis. alt="" : c'est une décoration, le titre juste à côté dit déjà le nom -->
+      <div class="logo" aria-hidden="true"><img src="assets/images/logo/fleur.png" alt=""></div>
+      <div>
+        <h1>GROUND CHECKER</h1>
+        <p class="sous-titre">
+          Retrouvez les données de la parcelle <span class="nom-parcelle">T03</span> sur cette appli
+        </p>
+      </div>
+    </div>
+
+    <!-- La grille des 10 parcelles du jardin, rangées comme dans le jardin : le Nord en haut (T06 → T10),
+         le Sud en bas (T01 → T05). Notre parcelle (T03) est en saumon. Remplie par accueil.js -->
+    <ol class="grille-parcelles" id="parcelles" aria-label="Les 10 parcelles du jardin"></ol>
   </header>
 
-  <!-- Ajouts : contenu de l'écran d'accueil -->
-  <main>
-    <!-- Les données s'affichent ici -->
-    <!-- (zone de la "tentative" : un seul <main> par page, donc c'est un <div> rempli par dashboard.js) -->
-    <div id="donnees" class="grille">Chargement…</div>
+  <!-- 2. La vague entre le haut crème et le bas anis : un dessin SVG (voir css/commun.css).
+       Le chemin (path) dessine le bas de la zone crème : il part du coin en haut à gauche (M0 0),
+       va en haut à droite (L1440 0), descend (L1440 25), puis revient vers la gauche en 2 courbes (C). -->
+  <svg class="vague" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0 L1440 0 L1440 25 C 1300 10, 1150 15, 900 50 C 600 90, 300 90, 0 45 Z"/>
+  </svg>
 
-    <!-- Grille T01 → T10 (T03 en surbrillance) : remplie par accueil.js -->
-    <div class="grille-parcelles" id="parcelles"></div>
+  <!-- 3. Le bas de la page (fond anis) : les fleurs de la parcelle, puis les 2 boutons -->
+  <main class="fleurs">
+    <h2>Retrouvez ces fleurs dans cette parcelle :</h2>
 
-    <section class="fleurs">
-      <h2>Retrouvez ces fleurs dans cette parcelle :</h2>
-      <!-- Une carte par fleur : remplie par accueil.js -->
-      <div class="liste-fleurs" id="fleurs"></div>
+    <!-- Une carte par fleur (photo, nom, description) : remplie par accueil.js -->
+    <div class="liste-fleurs" id="fleurs">
+      <p class="message-chargement">Chargement des fleurs…</p>
+    </div>
+
+    <div class="boutons-accueil">
       <a class="bouton bouton-informations" href="dashboard.html">Informations de la parcelle</a>
-    </section>
+      <!-- L'icône "viseur" devant le texte : un pochoir (mask) en CSS, comme les icônes du dashboard -->
+      <a class="bouton bouton-ar-accueil" href="ar.html"><span class="icone-ar" aria-hidden="true"></span>Réalité Augmentée</a>
+    </div>
   </main>
 
-  <!-- Les scripts, dans cet ordre (en bas de page : le HTML est déjà lu quand ils s'exécutent).
-       Chaque fichier n'est chargé qu'une fois : config_API.js en double donnerait
-       "Identifier 'API' has already been declared". -->
-  <script src="config_API.js"></script>
-  <script src="js/donnees.js"></script>
-  <script src="js/composants.js"></script>
-  <script src="dashboard.js"></script>
-  <script src="accueil.js"></script>
+  <!-- Les scripts, dans cet ordre (en bas de page : le HTML est déjà lu quand ils s'exécutent) -->
+  <script src="config_API.js?v=19"></script>
+  <script src="js/donnees.js?v=19"></script>
+  <script src="js/composants.js?v=19"></script>
+  <script src="accueil.js?v=19"></script>
 </body>
 </html>

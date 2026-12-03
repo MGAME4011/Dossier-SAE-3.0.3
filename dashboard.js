@@ -2,11 +2,10 @@
 // Étapes de principe
 //   1. lire le tracker   2. lire ses plants   3. remplacer les "—" par les données
 //   4. dessiner les graphiques (dashboard.html)   5. recommencer toutes les minutes
-// Chargé par index.html (zone #donnees) ET par dashboard.html (tuiles .tuile-mesure + #statut-donnees).
-// Scripts nécessaires avant celui-ci : config_API.js, js/donnees.js, js/composants.js (creerCarte)
-// et, sur dashboard.html seulement : Chart.js + les fichiers de js/graphiques/
+// Chargé par dashboard.html seulement (l'accueil a son propre script : accueil.js).
+// Scripts nécessaires avant celui-ci : config_API.js, js/donnees.js, js/composants.js,
+// Chart.js et les fichiers de js/graphiques/
 
-const zoneDonnees = document.querySelector('#donnees');           // index.html
 const statutDonnees = document.querySelector('#statut-donnees');  // dashboard.html
 const tuilesMesures = document.querySelectorAll('.tuile-mesure'); // dashboard.html : les tuiles avec un gros chiffre
 const onglets = document.querySelectorAll('.onglet');             // dashboard.html : 24 h / 7 jours / 30 jours
@@ -50,13 +49,8 @@ async function afficherTableauDeBord() {
     const tracker = await lireApi('/ar/trackers/' + MON_TRACKER);
     const plants = await lirePlants(tracker.plants);
 
-    // index.html : une carte par plant (nom, espèce, dernières mesures), comme dans l'exemple
     const plante = plants[0]; // 0 = la 1re plante, 1 = la 2e, etc.
-    if (zoneDonnees) {
-      zoneDonnees.replaceChildren(creerCarte(plante));
-    }
 
-    // dashboard.html seulement (index.html n'a pas de tuiles, ni Chart.js).
     // La sonde n'envoie qu'une mesure toutes les 5 min : si c'est la même que la dernière fois,
     // on ne redessine rien (sinon les courbes se ré-animeraient toutes les minutes pour rien).
     // Tous les plants de T03 sont mesurés par la même sonde : le 1er plant suffit.
@@ -88,7 +82,6 @@ async function afficherTableauDeBord() {
   } catch (erreur) {
     // Sans ce catch, "Chargement…" resterait affiché pour toujours si l'API ne répond pas
     const message = 'Erreur : ' + erreur.message;
-    if (zoneDonnees) zoneDonnees.textContent = message;
     if (statutDonnees) {
       statutDonnees.textContent = message;
       statutDonnees.hidden = false;

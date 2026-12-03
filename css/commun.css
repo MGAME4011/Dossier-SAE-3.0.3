@@ -35,7 +35,15 @@ button, input, select, textarea { font-family: inherit; }
   transform: translateX(3.5px) rotate(45deg);
 }
 
-/* ---------- Vague de séparation (accueil + écrans AR) ---------- */
+/* ---------- Vague de séparation (accueil + écrans AR) ----------
+   Un dessin SVG écrit dans le HTML, juste sous l'en-tête crème : <svg class="vague"><path d="…"/></svg>
+   Le chemin (path) dessine le bas de la zone crème, avec le bord en vague.
+   Sous la vague, le SVG est transparent : on voit le fond de la page (anis sur l'accueil).
+   preserveAspectRatio="none" (dans le HTML) : le dessin s'étire sur toute la largeur de l'écran */
 .vague {
-  /* À FAIRE : SVG ou clip-path */
+  display: block;     /* sinon un petit espace apparaît sous le SVG (comme sous une image) */
+  width: 100%;
+  height: 40px;
+  margin-top: -1px;   /* remonte d'1 pixel sur l'en-tête : pas de fine ligne entre les deux */
+  fill: var(--creme); /* la couleur du dessin = celle de l'en-tête */
 }

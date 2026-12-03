@@ -13,16 +13,20 @@ const GRANDEURS = {
   epsilon:          { libelle: 'Permittivité diélectrique', id: 'permittivite' },
 };
 
-// Grille T01 → T10 de l'accueil : liste des trackers du jardin
-// API : GET /ar/trackers
+// Grille T01 → T10 de l'accueil : la liste des parcelles (trackers) du jardin
+// API : GET /ar/trackers → [{ slug: 't01-sud-ouest', name: 'T01 · Sud-ouest', … }, … ] (10 parcelles)
 async function lireParcelles() {
-  // À FAIRE : lireApi('/ar/trackers'), trier par nom (T01, T02…)
+  const parcelles = await lireApi('/ar/trackers');
+  // Rangées par slug, de T01 à T10 ('t01-…' avant 't02-…'). L'API les donne déjà dans l'ordre : on s'en assure
+  parcelles.sort((a, b) => a.slug.localeCompare(b.slug));
+  return parcelles;
 }
 
-// Notre parcelle (MON_TRACKER) : fiche du tracker + fiches complètes de ses plants
-// API : GET /ar/trackers/{slug} puis GET /plants/{code} pour chaque plant
+// Notre parcelle (MON_TRACKER) avec ses plants et l'espèce de chaque plant (nom, photo)
+// API : GET /ar/trackers/{slug}
+//   → { name: 'T03 · Sud centre', plants: [{ code: 'CIS-03', species: { common_name: 'Ciste de Crète', photo: … } }, …] }
 async function lireParcelle(slug = MON_TRACKER) {
-  // À FAIRE : renvoyer { tracker, plants }
+  return lireApi('/ar/trackers/' + slug);
 }
 
 // Historique d'une grandeur → courbes et comparaison du dashboard

@@ -12,7 +12,7 @@ Chaque page mène aux deux autres :
 
 | Page | Vers l'accueil | Vers le dashboard | Vers l'AR |
 |---|---|---|---|
-| `index.html` (Accueil) | — | « Informations de la parcelle » | « Mode AR » |
+| `index.html` (Accueil) | — | « Informations de la parcelle » | « Réalité Augmentée » |
 | `dashboard.html` (Informations) | logo G.C, « Aller à l'accueil » | — | « Réalité Augmentée » (haut et bas) |
 | `ar.html` (Réalité augmentée) | « ← Tableau de bord » | « Informations » | — |
 
@@ -54,7 +54,7 @@ Dossier-SAE-3.0.3/
 │
 ├── assets/
 │   ├── images/
-│   │   ├── logo/           Logo G.C
+│   │   ├── logo/           Logo (fleur.png)
 │   │   ├── plantes/        Photos des fleurs (Euphorbe, Ciste de Crète, Phlomis de Russell)
 │   │   ├── icones/         Humidité, température, conductivité, permittivité, retour, AR
 │   │   └── ar/             Illustration du tracker, téléphone (volet d'aide du scan)

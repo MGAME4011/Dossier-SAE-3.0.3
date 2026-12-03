@@ -2,16 +2,54 @@
 // Utilisé par : accueil.js, dashboard.js, ar.js
 // Mobile + desktop. À charger APRÈS config_API.js et js/donnees.js.
 
-// Accueil : un bouton de la grille T01 → T10 (T03 = notre parcelle, en surbrillance)
-function creerBoutonParcelle(tracker) {
-  // À FAIRE : <button class="parcelle"> ; ajouter la classe "active" si tracker.slug === MON_TRACKER
+// Accueil : une case de la grille T01 → T10, avec le nom court de la parcelle ("T08")
+// Notre parcelle (MON_TRACKER, T03) reçoit la classe "active" : elle est en saumon (css/accueil.css)
+// parcelle = une parcelle de l'API : { slug: 't08-nord-centre', name: 'T08 · Nord centre', … }
+// Une case et pas un bouton : la grille montre où est T03 dans le jardin, on ne clique pas dessus
+function creerCaseParcelle(parcelle) {
+  const caseParcelle = document.createElement('li');
+  caseParcelle.className = 'parcelle';
+  caseParcelle.textContent = parcelle.name.split(' · ')[0]; // 'T08 · Nord centre' → coupé au " · " → 'T08'
+  caseParcelle.title = parcelle.name;                        // le nom complet quand la souris passe dessus
+
+  if (parcelle.slug === MON_TRACKER) {
+    caseParcelle.classList.add('active');
+    caseParcelle.setAttribute('aria-current', 'true'); // les lecteurs d'écran disent que c'est la parcelle actuelle
+  }
+  return caseParcelle;
 }
 
-// Accueil : carte d'une fleur (photo + nom + description)
-// "Retrouvez ces fleurs dans cette parcelle"
-function creerCarteFleur(plant) {
-  // À FAIRE : <article class="carte-fleur"> avec <img>, <h3>, <p>
-  // Photo : assets/images/plantes/ ou GET /species/{slug}/media
+// Accueil : la carte d'une fleur ("Retrouvez ces fleurs dans cette parcelle")
+//   <article class="carte-fleur">  photo à gauche | nom (jaune) + description à droite
+// espece = plant.species de l'API : { common_name: 'Ciste de Crète', photo: { thumbnails, alt_text, attribution }, … }
+// description = le texte court écrit pour la maquette (DESCRIPTIONS_FLEURS dans accueil.js)
+function creerCarteFleur(espece, description) {
+  const carte = document.createElement('article');
+  carte.className = 'carte-fleur';
+
+  // La photo vient de l'API. Certaines espèces n'en ont pas : alors la carte n'a que du texte
+  if (espece.photo) {
+    const photo = document.createElement('img');
+    photo.src = espece.photo.thumbnails['320']; // la photo en petit (320 px de large) : plus rapide à charger
+    photo.alt = espece.photo.alt_text;          // la description de la photo, lue par les lecteurs d'écran
+    // Les photos viennent de Wikimedia Commons : leur licence demande de citer l'auteur.
+    // title = une bulle qui s'affiche quand la souris passe sur la photo (rien d'écrit sous le texte)
+    photo.title = espece.photo.attribution;     // ex. "Photo : Pancrat · CC BY-SA 3.0 · Wikimedia Commons"
+    carte.append(photo);
+  }
+
+  const texte = document.createElement('div');
+  texte.className = 'texte-fleur';
+
+  const nom = document.createElement('h3');
+  nom.textContent = espece.common_name;
+
+  const paragraphe = document.createElement('p');
+  paragraphe.textContent = description;
+
+  texte.append(nom, paragraphe);
+  carte.append(texte);
+  return carte;
 }
 
 // ================= AR : objets 3D (A-Frame) =================
@@ -127,22 +165,4 @@ function creerEtiquette(texte, position) {
   const toile = creerToile(1.2, 0.3);
   ecrire(toile, texte, toile.width / 2, 78, '700 44px ' + POLICE, CREME, 'center');
   return creerPlan3D(toile, 1.2, 0.3, position);
-}
-
-// Utilisée par dashboard.js (zone #donnees de index.html) : une carte par plant
-// (nom du plant + dernières mesures).
-function creerCarte(plant) {
-  const carte = document.createElement('article');
-  carte.className = 'carte';
-
-  const titre = document.createElement('h3');
-  titre.textContent = plant.name + ' · ' + plant.species.common_name;
-  carte.append(titre);
-
-  for (const grandeur of plant.latest) {
-    const ligne = document.createElement('p');
-    ligne.textContent = grandeur.label + ' : ' + formater(grandeur); // formater() : config_API.js
-    carte.append(ligne);
-  }
-  return carte;
 }
