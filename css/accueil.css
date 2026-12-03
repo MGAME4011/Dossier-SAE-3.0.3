@@ -29,11 +29,11 @@
 .entete-accueil .logo img { width: 60%; } /* la fleur prend 60 % du rond : il reste une marge anis autour */
 
 .entete-accueil h1 {
-  margin: 0 0 12px;
+  margin: 0;
   font-size: 36px; font-weight: 800; line-height: 1; /* 36px : "GROUND CHECKER" tient sur 1 ligne sur un téléphone de 375px */
 }
 .sous-titre {
-  margin: 0;
+  margin: 12px 0 0; /* 12px d'espace au-dessus, sous le titre */
   font-size: 18px; font-weight: 700; line-height: 1.3;
 }
 /* "T03" : plus gros et en saumon. Sur téléphone, seul sur sa ligne (display: block), comme sur la maquette */
@@ -85,8 +85,8 @@
   color: var(--texte-clair);
 }
 /* La photo recadrée : un cadre de taille fixe (un carré sur téléphone), le même pour toutes les fleurs.
-   object-fit: cover = la photo remplit tout le cadre sans être déformée : ce qui dépasse est coupé,
-   en gardant le milieu de la photo */
+   object-fit: cover = la photo remplit tout le cadre sans être déformée : ce qui dépasse est coupé.
+   La partie gardée (object-position) est choisie pour chaque fleur : le "cadrage" de la liste FLEURS (accueil.js) */
 .carte-fleur img {
   flex-shrink: 0; /* la photo garde sa taille : c'est le texte qui s'adapte */
   width: 110px; height: 110px;
@@ -142,11 +142,13 @@
    les cartes ont plus de place et les 2 boutons sont côte à côte */
 @media (min-width: 768px) {
   .entete-accueil { padding: 40px 32px 32px; }
-  /* Le logo et le titre côte à côte (flex), centrés ensemble */
-  .titre-accueil { display: flex; align-items: center; justify-content: center; gap: 28px; }
+  /* Le logo et le titre sur la même ligne (flex) :
+     align-items: center = le milieu du titre est à la hauteur du milieu du logo,
+     justify-content: center = le logo et le titre sont centrés ensemble sur la page */
+  .titre-accueil { display: flex; align-items: center; justify-content: center; gap: 24px; }
   .entete-accueil .logo { display: flex; }
   .entete-accueil h1 { font-size: 56px; }
-  .sous-titre { font-size: 20px; }
+  .sous-titre { margin-top: 18px; font-size: 20px; }
   .nom-parcelle { display: inline; font-size: 26px; } /* inline : "T03" dans la phrase, sur la même ligne */
 
   .grille-parcelles { max-width: 520px; gap: 12px; margin-top: 36px; }

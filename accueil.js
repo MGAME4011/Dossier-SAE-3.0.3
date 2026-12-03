@@ -6,13 +6,26 @@
 //   4. Boutons "Informations de la parcelle" (→ dashboard.html) et "Réalité Augmentée" (→ ar.html), dans le HTML
 // Scripts nécessaires avant celui-ci : config_API.js, js/donnees.js, js/composants.js
 
-// Le texte court de chaque fleur (celui de la maquette). L'API donne le nom et la photo des fleurs,
-// mais ses descriptions sont trop longues pour une petite carte.
+// Pour chaque fleur : son texte court (celui de la maquette) et le cadrage de sa photo.
+// L'API donne le nom et la photo des fleurs, mais ses descriptions sont trop longues pour une petite carte.
 // Clé = le slug de l'espèce dans l'API (plant.species.slug)
-const DESCRIPTIONS_FLEURS = {
-  'euphorbia-characias-wulfenii': "L'euphorbe characias est une plante vivace buissonnante à feuillage persistant qui pousse naturellement dans les milieux secs et rocailleux du bassin méditerranéen.",
-  'cistus-creticus-bali': 'Le ciste de Crète est un arbrisseau méditerranéen persistant de la famille des Cistacées, reconnu pour sa floraison rose vif et sa grande résistance à la sécheresse.',
-  'phlomis-russeliana': 'Le phlomis de Russell est une plante vivace herbacée de la famille des Lamiacées, originaire de Turquie et de Syrie. Il forme une touffe dense qui couvre bien le sol.',
+//
+// cadrage = la partie de la photo qu'on garde dans le cadre de la carte (object-position en CSS) :
+//   '50% 15%' = le milieu en largeur, et presque le haut en hauteur (0% = tout en haut, 100% = tout en bas).
+//   Ciste et phlomis : les fleurs sont en haut de la photo. Euphorbe : un autre arbuste dépasse en haut, on descend
+const FLEURS = {
+  'euphorbia-characias-wulfenii': {
+    texte: "L'euphorbe characias est une plante vivace buissonnante à feuillage persistant qui pousse naturellement dans les milieux secs et rocailleux du bassin méditerranéen.",
+    cadrage: '50% 70%',
+  },
+  'cistus-creticus-bali': {
+    texte: 'Le ciste de Crète est un arbrisseau méditerranéen persistant de la famille des Cistacées, reconnu pour sa floraison rose vif et sa grande résistance à la sécheresse.',
+    cadrage: '50% 15%',
+  },
+  'phlomis-russeliana': {
+    texte: 'Le phlomis de Russell est une plante vivace herbacée de la famille des Lamiacées, originaire de Turquie et de Syrie. Il forme une touffe dense qui couvre bien le sol.',
+    cadrage: '50% 10%',
+  },
 };
 
 // 2. La grille des parcelles
@@ -43,9 +56,10 @@ async function afficherFleurs() {
     const espece = plant.species;
     if (!dejaAffichees.includes(espece.slug)) {
       dejaAffichees.push(espece.slug);
-      // Le texte de la maquette ; pour une fleur qui n'y est pas, son nom scientifique
-      const description = DESCRIPTIONS_FLEURS[espece.slug] || espece.scientific_name;
-      listeFleurs.append(creerCarteFleur(espece, description)); // js/composants.js
+      // Le texte et le cadrage de la liste FLEURS ; pour une fleur qui n'y est pas :
+      // son nom scientifique, et la photo cadrée au milieu
+      const fleur = FLEURS[espece.slug] || { texte: espece.scientific_name, cadrage: '50% 50%' };
+      listeFleurs.append(creerCarteFleur(espece, fleur.texte, fleur.cadrage)); // js/composants.js
     }
   }
 }

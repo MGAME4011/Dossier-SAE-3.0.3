@@ -22,8 +22,9 @@ function creerCaseParcelle(parcelle) {
 // Accueil : la carte d'une fleur ("Retrouvez ces fleurs dans cette parcelle")
 //   <article class="carte-fleur">  photo à gauche | nom (jaune) + description à droite
 // espece = plant.species de l'API : { common_name: 'Ciste de Crète', photo: { thumbnails, alt_text, attribution }, … }
-// description = le texte court écrit pour la maquette (DESCRIPTIONS_FLEURS dans accueil.js)
-function creerCarteFleur(espece, description) {
+// description = le texte court écrit pour la maquette, cadrage = la partie de la photo à garder
+// (les 2 viennent de la liste FLEURS dans accueil.js)
+function creerCarteFleur(espece, description, cadrage) {
   const carte = document.createElement('article');
   carte.className = 'carte-fleur';
 
@@ -32,6 +33,7 @@ function creerCarteFleur(espece, description) {
     const photo = document.createElement('img');
     photo.src = espece.photo.thumbnails['320']; // la photo en petit (320 px de large) : plus rapide à charger
     photo.alt = espece.photo.alt_text;          // la description de la photo, lue par les lecteurs d'écran
+    photo.style.objectPosition = cadrage;       // la partie de la photo qu'on garde dans le cadre (ex. '50% 15%')
     // Les photos viennent de Wikimedia Commons : leur licence demande de citer l'auteur.
     // title = une bulle qui s'affiche quand la souris passe sur la photo (rien d'écrit sous le texte)
     photo.title = espece.photo.attribution;     // ex. "Photo : Pancrat · CC BY-SA 3.0 · Wikimedia Commons"

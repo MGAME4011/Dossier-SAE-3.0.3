@@ -4,30 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ground Checker · Accueil</title>
-  <!-- ?v=19 = NUMÉRO DE VERSION des fichiers (comme dans dashboard.html et ar.html) : le téléphone garde les fichiers
-       en mémoire. Si l'adresse change (v=19 → v=20), il est obligé de les retélécharger.
+  <!-- ?v=20 = NUMÉRO DE VERSION des fichiers (comme dans dashboard.html et ar.html) : le téléphone garde les fichiers
+       en mémoire. Si l'adresse change (v=20 → v=21), il est obligé de les retélécharger.
        À chaque modification : changer le numéro partout (Ctrl+H : remplacer l'ancien par le nouveau) dans les 3 pages -->
   <!-- Styles : les couleurs, les éléments communs, l'accueil, puis la mise en page grand écran en dernier -->
-  <link rel="stylesheet" href="css/variables.css?v=19">
-  <link rel="stylesheet" href="css/commun.css?v=19">
-  <link rel="stylesheet" href="css/accueil.css?v=19">
-  <link rel="stylesheet" href="css/desktop.css?v=19">
+  <link rel="stylesheet" href="css/variables.css?v=20">
+  <link rel="stylesheet" href="css/commun.css?v=20">
+  <link rel="stylesheet" href="css/accueil.css?v=20">
+  <link rel="stylesheet" href="css/desktop.css?v=20">
 </head>
 <!-- Maquette "Écran d'accueil" : la même page sur téléphone, tablette et ordinateur, seule la mise en page change -->
 <body class="page-accueil">
 
   <!-- 1. Le haut de la page (fond crème) : logo, titre, sous-titre et grille des parcelles -->
   <header class="entete-accueil">
+    <!-- Le logo et le titre sur la même ligne, centrés l'un par rapport à l'autre (css/accueil.css) -->
     <div class="titre-accueil">
       <!-- Le logo : une fleur dans un rond anis. alt="" : c'est une décoration, le titre juste à côté dit déjà le nom -->
       <div class="logo" aria-hidden="true"><img src="assets/images/logo/fleur.png" alt=""></div>
-      <div>
-        <h1>GROUND CHECKER</h1>
-        <p class="sous-titre">
-          Retrouvez les données de la parcelle <span class="nom-parcelle">T03</span> sur cette appli
-        </p>
-      </div>
+      <h1>GROUND CHECKER</h1>
     </div>
+    <!-- Le sous-titre en dessous, centré sur la page -->
+    <p class="sous-titre">
+      Retrouvez les données de la parcelle <span class="nom-parcelle">T03</span> sur cette appli
+    </p>
 
     <!-- La grille des 10 parcelles du jardin, rangées comme dans le jardin : le Nord en haut (T06 → T10),
          le Sud en bas (T01 → T05). Notre parcelle (T03) est en saumon. Remplie par accueil.js -->
@@ -58,9 +58,9 @@
   </main>
 
   <!-- Les scripts, dans cet ordre (en bas de page : le HTML est déjà lu quand ils s'exécutent) -->
-  <script src="config_API.js?v=19"></script>
-  <script src="js/donnees.js?v=19"></script>
-  <script src="js/composants.js?v=19"></script>
-  <script src="accueil.js?v=19"></script>
+  <script src="config_API.js?v=20"></script>
+  <script src="js/donnees.js?v=20"></script>
+  <script src="js/composants.js?v=20"></script>
+  <script src="accueil.js?v=20"></script>
 </body>
 </html>

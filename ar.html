@@ -8,20 +8,20 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <!-- MindAR 1.2.5 du jardin, servi par l'API : il garde le tracker le mieux reconnu, pas le premier qui passe -->
   <script src="https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api/assets/mindar/mindar-image-aframe-jardin-v1.js"></script>
-  <!-- ?v=19 = NUMÉRO DE VERSION des fichiers. Le téléphone garde les fichiers en mémoire (cache)
-       et peut afficher une ancienne version. Si l'adresse change (v=19 → v=20), il est obligé
+  <!-- ?v=20 = NUMÉRO DE VERSION des fichiers. Le téléphone garde les fichiers en mémoire (cache)
+       et peut afficher une ancienne version. Si l'adresse change (v=20 → v=21), il est obligé
        de retélécharger le fichier. À FAIRE à chaque mise en ligne : augmenter le numéro partout -->
   <!-- Styles de la maquette (style.css a été supprimé : les règles caméra sont dans css/ar.css) -->
-  <link rel="stylesheet" href="css/variables.css?v=19">
-  <link rel="stylesheet" href="css/commun.css?v=19">
-  <link rel="stylesheet" href="css/ar.css?v=19">
-  <link rel="stylesheet" href="css/desktop.css?v=19">
+  <link rel="stylesheet" href="css/variables.css?v=20">
+  <link rel="stylesheet" href="css/commun.css?v=20">
+  <link rel="stylesheet" href="css/ar.css?v=20">
+  <link rel="stylesheet" href="css/desktop.css?v=20">
   <!-- API + outils partagés (GRANDEURS, messageSol, creerPanneauEtat, creerBulle…) -->
-  <script src="config_API.js?v=19"></script>
-  <script src="js/donnees.js?v=19"></script>
-  <script src="js/composants.js?v=19"></script>
+  <script src="config_API.js?v=20"></script>
+  <script src="js/donnees.js?v=20"></script>
+  <script src="js/composants.js?v=20"></script>
   <!-- defer ajouté : ar.js cherche <a-scene>, qui n'existe qu'une fois le <body> lu -->
-  <script src="ar.js?v=19" defer></script>
+  <script src="ar.js?v=20" defer></script>
 </head>
 <!-- La classe etat-… du body choisit l'écran affiché : etat-scan → etat-detecte → etat-donnees
      "chargement" : le cercle tourne dans le viseur tant que MindAR se prépare (ar.js l'enlève) -->
