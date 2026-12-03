@@ -71,7 +71,6 @@ function creerAncre(cible) {
 
   if (notre) {
     ancreT03 = ancre;
-
     // Écran 2 : cadre carré autour du tracker (un anneau à 4 côtés = un carré)
     const cadre = document.createElement('a-ring');
     cadre.setAttribute('class', 'cadre');

@@ -79,13 +79,14 @@ function creerBulle(libelle, valeur, position) {
   point.setAttribute('color', '#2e221c');
   point.setAttribute('position', '0 -0.6 0');
 
-  // Texte plus petit pour les titres longs ("Conductivité de l'eau")
-  const tailleTitre = libelle.length > 15 ? 2.1 : 3;
+// Texte plus petit pour les titres longs ("Conductivité de l'eau")
+  // Taille du titre (avant : 2.1 ou 3)
+  const tailleTitre = libelle.length > 15 ? 2.7 : 3.9;
 
   bulle.append(
-    creerFond3D(1.2, 0.55, '#2e221c', '0 0 0'),
-    creerTexte3D(libelle, '#f4d35e', tailleTitre, '0 0.13 0.01'),
-    creerTexte3D(valeur, '#ffffff', 4, '0 -0.1 0.01'),
+    creerFond3D(1.6, 0.7, '#2e221c', '0 0 0'),            // fond agrandi (avant : 1.2 x 0.55)
+    creerTexte3D(libelle, '#f4d35e', tailleTitre, '0 0.16 0.01'),
+    creerTexte3D(valeur, '#ffffff', 5.2, '0 -0.13 0.01'), // valeur (avant : 4)
     point,
   );
   return bulle;
@@ -96,6 +97,7 @@ function creerBulleMesure(libelle, mesure, position) {
   const valeur = formater(mesure).replace('°', '').replace('.', ',');
   return creerBulle(libelle, valeur, position);
 }
+
 // La police 3D d'A-Frame ne connaît que l'ASCII : « Crète » s'afficherait « Crte »
 // (déplacée depuis ar.js : utilisée par ar.js ET par les fonctions 3D ci-dessus)
 function sansAccents(texte) {
