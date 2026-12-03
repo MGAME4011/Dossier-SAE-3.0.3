@@ -46,8 +46,6 @@ function changerEtat(etat) {
 }
 
 async function demarrerAR() {
-  // Le pack : un seul .mind qui contient tous les trackers, et la liste des trackers
-  // dans le même ordre (target_index 0, 1, 2…)
   const pack = await lireApi('/ar/packs/' + PACK);
   await scenePrete;
 

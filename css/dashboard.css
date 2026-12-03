@@ -1,9 +1,7 @@
 /* Dashboard (dashboard.html) — téléphone d'abord. Tablette : @media en bas. Ordinateur : css/desktop.css
-   Les graphiques eux-mêmes (couleurs, courbes) sont réglés en JS dans js/graphiques/ (Chart.js)
-   Inspirations (recherche en ligne) :
-     - appli Santé d'Apple : un résumé en mots + une tendance (en hausse / en baisse / stable)
-     - appli Météo : des tuiles avec un titre, un gros chiffre et une phrase d'explication
-     - applis de plantes (Dribbble) : onglets de période, courbe douce, gros chiffres
+   Les graphiques eux-mêmes (couleurs, courbes, taille du texte) sont réglés en JS dans js/graphiques/ (Chart.js)
+   Design moderne et épuré : chaque tuile = un titre, un gros chiffre, un graphique. Pas de petits textes.
+   Inspirations : applis Santé, Météo et applis de plantes (tuiles, gros chiffres, onglets de période)
    Toujours avec la DA du site : brun, crème, anis, Bricolage Grotesque, formes en pilule
    Couleurs à 8 chiffres (#f5efe614) : les 2 derniers = la transparence, comme dans le JS */
 
@@ -23,8 +21,7 @@
   border-radius: 0 0 50% 50% / 0 0 28px 28px; /* le bas en arc (comme le volet de l'AR, à l'envers) */
 }
 .entete-dashboard .bouton-retour { position: absolute; top: 16px; left: 16px; }
-.parcelle { margin: 8px 0 0; font-size: 14px; font-weight: 700; opacity: .65; } /* "T03 · Sud centre" */
-.entete-dashboard h1 { margin: 0 0 10px; font-size: 32px; font-weight: 800; }
+.entete-dashboard h1 { margin: 2px 0 10px; font-size: 32px; font-weight: 800; }
 
 /* "● Dernière mesure à 09:42" : une pilule, avec un point vert qui clignote doucement = en direct */
 .mise-a-jour {
@@ -33,7 +30,7 @@
   padding: 6px 14px;
   border-radius: var(--rayon-pilule);
   background: #14201a12; /* --texte-sombre, très transparent */
-  font-size: 14px; font-weight: 600;
+  font-size: 15px; font-weight: 600;
 }
 .point-direct {
   width: 8px; height: 8px;
@@ -62,7 +59,7 @@
 .grille-mesures[aria-busy="true"] .tuile { opacity: .5; }
 
 /* ---------- Les tuiles : toutes construites pareil ----------
-   titre (icône + nom) → gros chiffre → phrase d'explication → graphique */
+   titre (icône + nom) → gros chiffre → graphique */
 .tuile {
   display: flex; flex-direction: column; /* les éléments les uns sous les autres */
   padding: 20px;
@@ -71,48 +68,72 @@
   transition: opacity .3s;
 }
 .titre-tuile {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 12px;
   margin: 0;
-  font-size: 16px; font-weight: 700;
+  font-size: 20px; font-weight: 700;
 }
 /* L'icône, dans un petit rond pâle */
 .icone {
   display: flex; align-items: center; justify-content: center; /* l'emoji au centre du rond */
   flex-shrink: 0; /* le rond ne s'écrase pas quand le titre est long */
-  width: 36px; height: 36px;
+  width: 40px; height: 40px;
   border-radius: 50%;
   background: #f5efe614;
-  font-size: 18px;
+  font-size: 20px;
 }
 
-/* Le gros chiffre (comme "4,7 km" dans les applis de sport), de la couleur de sa grandeur */
+/* Le gros chiffre (comme "4,7 km" dans les applis de sport) */
 .valeur {
-  margin: 14px 0 4px;
-  font-size: 36px; font-weight: 800; line-height: 1.1;
-  color: var(--couleur); /* --couleur : choisie pour chaque tuile, juste en dessous */
+  margin: 14px 0 16px;
+  font-size: 44px; font-weight: 800; line-height: 1.1;
+  color: var(--couleur); /* --couleur : la couleur de l'état de la mesure, juste en dessous */
 }
-#humidite         { --couleur: var(--orange); }
-#temperature      { --couleur: var(--texte-clair); }
-#conductivite     { --couleur: var(--jaune); }
-#conductivite-eau { --couleur: var(--jaune); }
-#permittivite     { --couleur: var(--saumon); }
 
-/* La phrase qui explique la grandeur, en plus pâle */
-.explication { margin: 6px 0 16px; line-height: 1.4; opacity: .75; }
+/* La couleur dit si la mesure est bonne ou pas. Le JS met data-etat sur la tuile
+   (dashboard.js pour le sol, js/graphiques/jauge-temperature.js pour la température) :
+     "bien" = vert, "bas" = saumon (sol trop sec, trop froid), "haut" = orange (trop humide, trop chaud)
+   Ce sont les couleurs des zones du schéma de la qualité du sol.
+   Sans data-etat (pas encore de mesure, ou l'API ne donne pas de limites : conductivité,
+   conductivité de l'eau, permittivité), le chiffre reste crème */
+.tuile                   { --couleur: var(--texte-clair); }
+.tuile[data-etat="bien"] { --couleur: var(--vert-clair); }
+.tuile[data-etat="bas"]  { --couleur: var(--saumon); }
+.tuile[data-etat="haut"] { --couleur: var(--orange); }
+
+/* Le verdict en phrase : "Le sol va bien", "Sol plus sec que la semaine dernière" */
+.verdict { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.2; }
+.tuile-qualite .verdict { color: var(--couleur); } /* "Le sol va bien" : de la couleur de l'état, comme le chiffre */
+.tuile-qualite .valeur { margin-bottom: 4px; }      /* la valeur et le verdict vont ensemble */
 
 /* Le graphique : Chart.js remplit toute la largeur de ce bloc (position: relative = conseillé par Chart.js).
-   margin-top: auto = poussé en bas de la tuile : 2 tuiles côte à côte ont leurs graphiques alignés */
+   margin-top: auto = poussé en bas de la tuile : les tuiles côte à côte ont leurs graphiques alignés */
 .graphique {
   position: relative;
   margin-top: auto;
   transition: opacity .3s;
 }
-/* Hauteur des courbes (220px sur tablette et ordinateur, en bas) */
-.tuile-comparaison .graphique, .tuile-evolution .graphique { height: 190px; }
+/* Hauteur des graphiques (plus grands à partir de la tablette, en bas) */
+#humidite .graphique        { height: 200px; }
+.tuile-evolution .graphique { height: 220px; }
+.tuile-comparaison .graphique { height: 220px; }
 
-/* La jauge : pas plus large que 360px (sinon énorme sur ordinateur), centrée.
+/* ---------- Température : la jauge avec son aiguille, et au centre le petit indicateur et la valeur ---------- */
+/* Pas plus large que 360px (sinon énorme sur ordinateur), centrée.
    width: 100% obligatoire : sinon, centrée avec margin auto, elle n'aurait plus de largeur à donner à Chart.js */
 .jauge { width: 100%; max-width: 360px; margin: auto auto 0; }
+
+/* L'aiguille, comme sur la maquette : un triangle de la couleur de la tuile, qui "entaille" l'arc
+   à la température exacte. C'est un rectangle posé sur le centre du demi-cercle (en bas, au milieu) :
+   clip-path n'en garde que le triangle du haut, et js/graphiques/jauge-temperature.js le fait tourner.
+   Les tailles sont en % de la jauge (sa hauteur = le rayon du demi-cercle) : elles suivent la taille de l'écran */
+.aiguille {
+  position: absolute; bottom: 0;
+  left: 46%; width: 8%;           /* 46 % + la moitié de 8 % = 50 % : le rectangle est bien centré */
+  height: 91%;                    /* l'arc va de 80 % à 100 % du rayon : la pointe s'enfonce jusqu'à 91 % */
+  background: var(--brun-clair);  /* la couleur de la tuile : on dirait une encoche dans l'arc */
+  clip-path: polygon(50% 0, 100% 14%, 0 14%); /* on ne garde que le triangle du haut, pointe en haut */
+  transform-origin: bottom;       /* il tourne autour du centre du demi-cercle */
+}
 
 /* La température écrite au centre de la jauge */
 .jauge-valeur {
@@ -120,22 +141,32 @@
   text-align: center;
   font-size: 30px; font-weight: 800;
 }
-
-/* ---------- Tuiles avec une phrase en titre (Qualité du sol, Cette semaine) ---------- */
-.tuile-qualite h2, .tuile-comparaison h2 { margin: 14px 0 0; font-size: 24px; font-weight: 800; line-height: 1.15; }
-.sous-titre { margin: 6px 0 12px; opacity: .75; } /* texte secondaire, plus pâle */
+/* Le petit indicateur au-dessus de la valeur : "✓ Bonne", "Trop froide" ou "Trop chaude".
+   Son fond prend la couleur de l'état de la tuile (data-etat, voir plus haut) */
+.jauge-etat {
+  position: absolute; left: 50%; bottom: 48px;
+  transform: translateX(-50%); /* centré */
+  padding: 4px 12px;
+  border-radius: var(--rayon-pilule);
+  background: var(--couleur);
+  color: var(--brun);
+  font-size: 14px; font-weight: 800;
+  white-space: nowrap;
+}
+.jauge-etat:empty { display: none; }                      /* pas encore de mesure : pas de pilule vide */
+[data-etat="bien"] .jauge-etat::before { content: '✓ '; } /* une coche devant "Bonne" */
 
 /* ---------- Schéma de la qualité du sol : 3 zones de couleur + un curseur ----------
    (comme l'indice UV des applis météo ; la taille des zones et la place du curseur sont réglées
    par js/graphiques/qualite-sol.js) */
-.schema-qualite { margin: 8px 0 12px; padding-top: 40px; } /* 40px de place au-dessus pour la bulle */
+.schema-qualite { margin: 12px 0 0; padding-top: 58px; } /* 58px de place au-dessus pour la bulle */
 .zones {
   position: relative; /* repère pour placer le curseur */
-  display: flex; gap: 4px;
+  display: flex; gap: 6px;
 }
 .zone { flex-basis: 0; text-align: center; } /* flex-basis: 0 → la largeur ne dépend que de flex-grow (JS) */
-.zone .couleur { display: block; height: 14px; border-radius: 7px; opacity: .3; } /* pâle par défaut */
-.zone .nom { display: block; margin-top: 8px; font-size: 13px; opacity: .6; white-space: nowrap; }
+.zone .couleur { display: block; height: 22px; border-radius: 11px; opacity: .3; } /* une barre épaisse, pâle par défaut */
+.zone .nom { display: block; margin-top: 10px; font-size: 15px; opacity: .6; white-space: nowrap; }
 /* La zone où est le sol (classe "active" mise par le JS) : couleur vive et nom en gras */
 .zone.active .couleur { opacity: 1; }
 .zone.active .nom { opacity: 1; font-weight: 800; }
@@ -143,46 +174,41 @@
 .zone-ideal .couleur  { background: var(--vert-clair); }
 .zone-humide .couleur { background: var(--orange); }
 
-/* Le curseur : un rond crème posé sur la barre */
+/* Le curseur : un gros rond crème posé sur la barre */
 .curseur {
-  position: absolute; top: 7px;        /* 7px = le milieu de la barre (qui fait 14px de haut) */
-  width: 24px; height: 24px; box-sizing: border-box;
-  border: 5px solid var(--brun-clair); border-radius: 50%;
+  position: absolute; top: 11px;       /* 11px = le milieu de la barre (qui fait 22px de haut) */
+  width: 34px; height: 34px; box-sizing: border-box;
+  border: 6px solid var(--brun-clair); border-radius: 50%;
   background: var(--texte-clair);
   transform: translate(-50%, -50%);    /* c'est le CENTRE du rond qui est à la position, pas son coin */
 }
 /* La bulle avec la valeur, au-dessus du curseur */
 .curseur-valeur {
-  position: absolute; bottom: 28px; left: 50%;
+  position: absolute; bottom: 44px; left: 50%;
   transform: translateX(-50%);         /* centrée au-dessus du rond */
-  padding: 3px 10px; border-radius: var(--rayon-pilule);
+  padding: 6px 14px; border-radius: var(--rayon-pilule);
   background: var(--texte-clair); color: var(--brun);
-  font-size: 14px; font-weight: 800; white-space: nowrap;
+  font-size: 18px; font-weight: 800; white-space: nowrap;
+}
+/* La petite pointe sous la bulle (un triangle fait avec des bordures), qui montre le curseur */
+.curseur-valeur::after {
+  content: '';
+  position: absolute; top: 100%; left: 50%;
+  transform: translateX(-50%);
+  border: 7px solid transparent;       /* 4 bordures transparentes… */
+  border-top-color: var(--texte-clair); /* … sauf celle du haut : ça dessine un triangle vers le bas */
 }
 
-/* ---------- Cette semaine : les 2 moyennes, chacune avec le trait de sa courbe ---------- */
-.comparaison-chiffres { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 4px 0 16px; }
-.comparaison-chiffres p { margin: 0; font-size: 14px; font-weight: 600; }
-.chiffre { display: block; font-size: 30px; font-weight: 800; } /* le chiffre au-dessus de son nom */
-.maintenant .chiffre { color: var(--orange); }                  /* cette semaine : couleur de l'humidité */
-.avant .chiffre { opacity: .6; }                                /* la semaine dernière : en pâle */
-/* Le petit trait devant le nom : plein (cette semaine) ou en pointillés (semaine dernière), comme les courbes */
-.cle {
-  display: inline-block;
-  width: 18px; margin-right: 8px;
-  vertical-align: middle;
-  border-top: 3px solid var(--orange);
-}
-.cle-pointillee { border-top: 3px dashed #f5efe680; }
-
-/* ---------- Évolution : titre + onglets, puis les 3 tuiles avec une courbe ---------- */
+/* ---------- Évolution : les onglets au milieu, puis les 3 tuiles avec une courbe ---------- */
 .evolution { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
-.evolution-entete h2 { margin: 0; font-size: 24px; font-weight: 800; }
-.evolution-entete p { margin: 4px 0 14px; opacity: .75; }
 
-/* Les onglets : une pilule sombre, l'onglet choisi devient une pilule anis (comme les réglages iPhone) */
+/* Les onglets : une pilule sombre, l'onglet choisi devient une pilule anis (comme les réglages iPhone).
+   Au milieu de la page : 400px de large au plus, et margin auto à gauche et à droite pour la centrer */
 .onglets {
   display: flex;
+  box-sizing: border-box; /* les 4px de padding sont compris dans la largeur */
+  width: 100%; max-width: 400px;
+  margin: 0 auto;
   padding: 4px;
   border-radius: var(--rayon-pilule);
   background: var(--brun-clair);
@@ -205,30 +231,25 @@
 /* Pendant le chargement d'une autre période (aria-busy="true") : les courbes pâlissent sans disparaître */
 .evolution[aria-busy="true"] .graphique { opacity: .35; }
 
-/* La tendance : "↗ +7 % sur 7 jours", dans une pilule pâle.
-   Couleur neutre exprès : une hausse n'est pas forcément une bonne ou une mauvaise nouvelle */
-.tendance {
-  align-self: flex-start; /* la pilule garde la largeur de son texte (sinon elle prendrait toute la ligne) */
-  margin: 6px 0 0;
-  padding: 6px 12px;
-  border-radius: var(--rayon-pilule);
-  background: #f5efe61a;
-  font-size: 14px; font-weight: 700;
+/* ---------- Cette semaine (tout en bas) : le verdict, les 2 moyennes avec le trait de leur courbe, puis le graphique ---------- */
+.tuile-comparaison { margin-top: 16px; } /* un peu plus d'espace au-dessus : ce n'est pas une courbe de l'Évolution */
+.tuile-comparaison .verdict { margin-top: 14px; }
+.comparaison-chiffres { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 20px; }
+.comparaison-chiffres p { margin: 0; font-size: 15px; font-weight: 700; }
+.chiffre { display: block; font-size: 38px; font-weight: 800; } /* le chiffre au-dessus de son nom */
+.maintenant .chiffre { color: var(--orange); }                  /* cette semaine : couleur de l'humidité */
+.avant .chiffre { opacity: .6; }                                /* la semaine dernière : en pâle */
+/* Le petit trait devant le nom : plein (cette semaine) ou en pointillés (semaine dernière), comme les courbes */
+.cle {
+  display: inline-block;
+  width: 18px; margin-right: 6px;
+  vertical-align: middle;
+  border-top: 3px solid var(--orange);
 }
-.fleche { margin-right: 6px; }
-
-/* Les 3 chiffres sous la courbe : le plus bas, la moyenne, le plus haut de la période */
-.stats {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; /* 3 colonnes égales */
-  margin: 16px 0 0;
-}
-.stats div { padding: 10px 12px; border-radius: 14px; background: #f5efe60f; }
-.stats dt { font-size: 13px; opacity: .7; }
-.stats dd { margin: 2px 0 0; font-size: 18px; font-weight: 800; }
+.cle-pointillee { border-top: 3px dashed #f5efe680; }
 
 /* ---------- Pied de page ---------- */
 .pied-dashboard { padding: 8px 16px 40px; text-align: center; }
-.note-donnees { max-width: 440px; margin: 0 auto 16px; font-size: 14px; opacity: .65; }
 
 /* ---------- Accessibilité ---------- */
 /* Navigation au clavier (touche Tab) : un contour bien visible autour de l'élément sélectionné */
@@ -252,30 +273,32 @@
 @media (max-width: 359px) {
   .grille-mesures { padding: 20px 12px; }
   .tuile { padding: 16px; }
-  .valeur { font-size: 30px; }
-  .chiffre { font-size: 26px; }
-  .stats div { padding: 8px; }
-  .stats dd { font-size: 16px; }
+  .valeur { font-size: 36px; }
+  .chiffre { font-size: 32px; }
+  .verdict { font-size: 26px; }
+  .titre-tuile { font-size: 18px; }
+  .zone .nom { font-size: 14px; }
   .onglet { padding: 8px; font-size: 15px; }
 }
 
-/* Tablette (768px et plus) : 2 colonnes, plus d'espace, des textes plus grands */
+/* Tablette (768px et plus) : 2 colonnes, plus d'espace, des textes et des graphiques plus grands */
 @media (min-width: 768px) {
   .grille-mesures {
     display: grid; grid-template-columns: 1fr 1fr; gap: 20px; /* 2 colonnes égales */
     max-width: 760px;
     padding: 32px 24px;
   }
-  /* Qualité, Cette semaine et Évolution prennent les 2 colonnes ; Humidité et Température sont côte à côte */
-  #qualite, #comparaison, .evolution { grid-column: span 2; }
+  /* Qualité, Évolution et Cette semaine prennent les 2 colonnes ; Humidité et Température sont côte à côte */
+  #qualite, .evolution, #comparaison { grid-column: span 2; }
   .tuile { padding: 24px; min-width: 0; } /* min-width: 0 : la tuile peut rétrécir (sinon le graphique la bloque) */
-  .tuile-qualite h2, .tuile-comparaison h2 { font-size: 28px; }
-  .valeur { font-size: 40px; }
-  .zone .nom { font-size: 14px; }
-  .tuile-comparaison .graphique, .tuile-evolution .graphique { height: 220px; }
-
-  /* Titre "Évolution" à gauche, onglets à droite */
-  .evolution-entete { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-  .evolution-entete p { margin-bottom: 0; }
-  .onglets { flex: 0 0 340px; } /* largeur fixe de 340px */
+  .titre-tuile { font-size: 22px; }
+  .valeur { font-size: 52px; }
+  .chiffre { font-size: 44px; }
+  .verdict { font-size: 36px; }
+  .zone .nom { font-size: 16px; }
+  .comparaison-chiffres { gap: 8px 32px; }
+  .comparaison-chiffres p { font-size: 16px; }
+  #humidite .graphique { height: 220px; }
+  .tuile-evolution .graphique { height: 240px; }
+  .tuile-comparaison .graphique { height: 260px; }
 }

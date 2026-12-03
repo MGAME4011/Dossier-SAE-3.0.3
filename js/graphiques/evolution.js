@@ -21,7 +21,7 @@ function dessinerEvolution(conteneur, points, couleur, unite, periode) {
   if (ancien) ancien.destroy();
 
   // 1. On prépare 4 listes, avec une case par point de la courbe
-  const etiquettes = []; // le texte court sous la courbe : "14h", "lun.", "3/12"
+  const etiquettes = []; // le texte court sous la courbe : "14h", "lun", "3/12"
   const titres = [];     // le texte long de l'infobulle : "lundi 30 novembre"
   const valeurs = [];    // la hauteur de la courbe
   const ronds = [];      // la taille du rond sur chaque point
@@ -34,7 +34,7 @@ function dessinerEvolution(conteneur, points, couleur, unite, periode) {
       etiquettes.push(date.getHours() + 'h');                                    // "14h"
       titres.push(jourEnLettres + ', ' + date.getHours() + 'h');                // "mercredi 2 décembre, 14h"
     } else if (periode === 'semaine') {
-      etiquettes.push(date.toLocaleDateString('fr-FR', { weekday: 'short' }));   // "lun."
+      etiquettes.push(date.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')); // "lun." → "lun" (plus épuré)
       titres.push(jourEnLettres);                                                // "lundi 30 novembre"
     } else {
       etiquettes.push(date.getDate() + '/' + (date.getMonth() + 1));             // "3/12"
@@ -78,7 +78,7 @@ function dessinerEvolution(conteneur, points, couleur, unite, periode) {
     },
     options: {
       // la hauteur ne dépend pas de la largeur : elle est fixée dans le CSS (.tuile-evolution .graphique),
-      // avec des breakpoints (190px sur téléphone, 230px à partir de la tablette)
+      // avec des breakpoints (220px sur téléphone, 240px à partir de la tablette)
       maintainAspectRatio: false,
       // l'infobulle s'affiche dès qu'on est au-dessus d'un jour : pas besoin de viser la courbe
       interaction: { mode: 'index', intersect: false },

@@ -7,43 +7,44 @@
   /* ---------- Accueil : logo G.C à gauche du titre, grille centrée ---------- */
   .entete-accueil { }
 
-  /* ---------- Dashboard : fond --anis, tuiles en grille "bento" ----------
-     (bento = des tuiles de tailles différentes qui s'emboîtent, comme les cases d'une boîte à repas) */
+  /* ---------- Dashboard : fond --anis, tuiles en grille de 3 colonnes ---------- */
   .page-dashboard { background: var(--anis); }
   .page-dashboard .bouton-accueil { display: inline-block; margin-right: 8px; } /* caché sur téléphone */
 
-  /* Grille de 12 colonnes (le style des tuiles est dans css/dashboard.css) :
-       ligne 1 : Qualité du sol (7 colonnes)   + Humidité (5)
-       ligne 2 : Température (5)               + Cette semaine (7)
-       ligne 3 : Évolution : titre + onglets, puis les 3 courbes (4 colonnes chacune) */
+  /* 3 colonnes égales (le style des tuiles est dans css/dashboard.css) :
+       ligne 1 : Qualité du sol + Humidité + Température (les mesures actuelles)
+       ligne 2 : Évolution : les onglets au milieu, puis les 3 courbes
+       ligne 3 : Cette semaine, tout en bas, sur toute la largeur */
   .page-dashboard .grille-mesures {
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 24px;
     max-width: 1200px;
     padding: 40px 32px;
   }
-  .page-dashboard #qualite     { grid-column: span 7; }
-  .page-dashboard #humidite    { grid-column: span 5; }
-  .page-dashboard #temperature { grid-column: span 5; }
-  .page-dashboard #comparaison { grid-column: span 7; }
+  .page-dashboard #qualite { grid-column: auto; } /* sur tablette elle prenait 2 colonnes : ici, une seule */
+  .page-dashboard .evolution,
+  .page-dashboard #comparaison { grid-column: 1 / -1; } /* de la 1re à la dernière colonne */
 
-  /* Évolution : toute la largeur, avec sa propre grille de 3 colonnes */
+  /* Évolution : sa propre grille de 3 colonnes, alignée sur celle du dessus */
   .page-dashboard .evolution {
-    grid-column: 1 / -1; /* de la 1re à la dernière colonne */
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
     margin-top: 24px;
   }
-  .page-dashboard .evolution-entete { grid-column: 1 / -1; } /* le titre et les onglets : toute la largeur */
+  .page-dashboard .onglets { grid-column: 1 / -1; } /* toute la ligne pour eux (ils restent centrés : margin auto) */
+  /* 3 tuiles côte à côte et des unités longues ("mS/cm") : le chiffre suit la largeur de l'écran.
+     clamp(mini, idéal, maxi) : 4vw = 4 % de la largeur de l'écran, jamais moins de 40px ni plus de 52px */
+  .page-dashboard .tuile-evolution .valeur { font-size: clamp(40px, 4vw, 52px); }
+  .page-dashboard .tuile-comparaison { margin-top: 24px; }
 
-  .page-dashboard .tuile-qualite h2 { font-size: 32px; }
-  /* La tuile qualité est aussi haute que l'humidité à côté : le schéma descend en bas,
-     aligné avec le graphique de l'humidité (au lieu de laisser un vide sous le texte) */
+  /* Les 3 tuiles du haut ont la même hauteur : le schéma de la qualité descend en bas,
+     aligné avec les graphiques de l'humidité et de la température (au lieu de laisser un vide) */
   .page-dashboard .schema-qualite { margin-top: auto; }
 
+  /* Cette semaine prend toute la largeur : son graphique peut être plus haut */
+  .page-dashboard .tuile-comparaison .graphique { height: 300px; }
+
   /* Sur le fond anis, les textes hors des tuiles passent en brun (le crème ne se lirait pas) */
-  .page-dashboard .statut-donnees,
-  .page-dashboard .evolution-entete,
-  .page-dashboard .note-donnees { color: var(--texte-sombre); }
+  .page-dashboard .statut-donnees { color: var(--texte-sombre); }
   .page-dashboard .onglets { background: var(--brun); }
   .page-dashboard .pied-dashboard a:focus-visible { outline-color: var(--brun); } /* contour clavier visible sur l'anis */
 

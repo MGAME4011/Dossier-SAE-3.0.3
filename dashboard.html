@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ground Checker · Informations</title>
 
-  <!-- ?v=6 = NUMÉRO DE VERSION des fichiers (comme dans ar.html) : le téléphone garde les fichiers
-       en mémoire. Si l'adresse change (v=6 → v=7), il est obligé de les retélécharger.
+  <!-- ?v=9 = NUMÉRO DE VERSION des fichiers (comme dans ar.html) : le téléphone garde les fichiers
+       en mémoire. Si l'adresse change (v=9 → v=10), il est obligé de les retélécharger.
        À FAIRE à chaque mise en ligne : augmenter le numéro partout (ici ET dans ar.html) -->
   <!-- Styles : tokens de la maquette, base commune, page, puis version desktop -->
-  <link rel="stylesheet" href="css/variables.css?v=6">
-  <link rel="stylesheet" href="css/commun.css?v=6">
-  <link rel="stylesheet" href="css/dashboard.css?v=6">
-  <link rel="stylesheet" href="css/desktop.css?v=6" media="(min-width: 768px)">
+  <link rel="stylesheet" href="css/variables.css?v=9">
+  <link rel="stylesheet" href="css/commun.css?v=9">
+  <link rel="stylesheet" href="css/dashboard.css?v=9">
+  <link rel="stylesheet" href="css/desktop.css?v=9" media="(min-width: 768px)">
 </head>
 <body class="page-dashboard">
 
@@ -20,8 +20,6 @@
     <!-- Le rond brun avec la flèche "<" (le logo logo-gc.svg n'existe pas encore dans assets) -->
     <a class="bouton-retour" href="index.html" aria-label="Retour à l'accueil"></a>
 
-    <!-- Le nom de la parcelle (réécrit par dashboard.js avec le nom donné par l'API) -->
-    <p id="parcelle" class="parcelle">T03 · Sud centre</p>
     <h1>Informations</h1>
     <!-- Pilule "● Dernière mesure à 09:42" : le point vert clignote doucement = données en direct -->
     <p class="mise-a-jour">
@@ -42,18 +40,21 @@
       Chargement…
     </p>
 
-    <!-- Toutes les tuiles du dashboard. Elles sont construites pareil :
-         titre (icône + nom) → gros chiffre → phrase d'explication → graphique.
+    <!-- Toutes les tuiles du dashboard. Design épuré : pas de petits textes, seulement l'essentiel.
+         Chaque tuile est construite pareil : titre (icône + nom) → gros chiffre → graphique.
+         data-metric = la grandeur de l'API dont la valeur va dans le gros chiffre (dashboard.js).
+         data-etat = "bien", "bas" ou "haut", ajouté par le JS quand l'API donne des limites :
+         le gros chiffre prend la couleur de l'état (css/dashboard.css).
          aria-busy="true" pendant le 1er chargement (dashboard.js le passe à false) -->
     <div class="grille-mesures" aria-busy="true">
 
-      <!-- 1. Qualité du sol : la réponse à "est-ce que tout va bien ?" (en premier) -->
-      <section class="tuile tuile-qualite" id="qualite">
-        <p class="titre-tuile"><span class="icone" aria-hidden="true">🌱</span>Qualité du sol</p>
-        <h2 id="qualite-titre">—</h2>
-        <p id="qualite-conseil" class="sous-titre">—</p>
+      <!-- 1. Qualité du sol : l'humidité exacte, le verdict ("Le sol va bien") et le schéma en 3 zones -->
+      <section class="tuile tuile-mesure tuile-qualite" id="qualite" data-metric="soil_moisture">
+        <h2 class="titre-tuile"><span class="icone" aria-hidden="true">🌱</span>Qualité du sol</h2>
+        <p class="valeur">—</p>
+        <p id="qualite-titre" class="verdict">—</p>
         <!-- Le schéma : 3 zones de couleur + un curseur (js/graphiques/qualite-sol.js).
-             aria-hidden : un lecteur d'écran lit plutôt le titre et la phrase en dessous -->
+             aria-hidden : un lecteur d'écran lit plutôt la valeur et le verdict au-dessus -->
         <div class="schema-qualite" aria-hidden="true">
           <div class="zones">
             <div class="zone zone-sec"><span class="couleur"></span><span class="nom">Sec</span></div>
@@ -63,7 +64,6 @@
             <span class="curseur"><span class="curseur-valeur">—</span></span>
           </div>
         </div>
-        <p id="qualite-detail" class="sous-titre">—</p>
       </section>
 
       <!-- 2. Humidité : valeur actuelle + ses limites (js/graphiques/barre-humidite.js) -->
@@ -71,7 +71,6 @@
         <!-- Icônes : des emojis (comme en AR), car les fichiers .svg n'existent pas dans assets -->
         <h2 class="titre-tuile"><span class="icone" aria-hidden="true">💧</span>Humidité</h2>
         <p class="valeur">—</p>
-        <p class="explication">L'eau dans la terre. En pointillés : le minimum et le maximum conseillés.</p>
         <div class="graphique" role="img" aria-label="Humidité actuelle, entre le minimum et le maximum conseillés">
           <canvas></canvas>
         </div>
@@ -81,19 +80,58 @@
       <section class="tuile tuile-mesure" id="temperature" data-metric="soil_temperature">
         <h2 class="titre-tuile"><span class="icone" aria-hidden="true">🌡️</span>Température</h2>
         <p class="valeur">—</p>
-        <p class="explication">La chaleur de la terre, au niveau des racines.</p>
-        <div class="graphique jauge" role="img" aria-label="Jauge de la température du sol, de 0 à 30 °C">
+        <div class="graphique jauge" role="img" aria-label="Jauge de la température du sol">
           <canvas></canvas>
-          <!-- La valeur au centre de la jauge, écrite par js/graphiques/jauge-temperature.js -->
+          <!-- L'aiguille : un triangle qui entaille l'arc à la température exacte (tourné par le JS) -->
+          <span class="aiguille" aria-hidden="true"></span>
+          <!-- Au centre de la jauge (écrits par js/graphiques/jauge-temperature.js) :
+               le petit indicateur "Bonne / Trop froide / Trop chaude", puis la valeur -->
+          <span class="jauge-etat"></span>
           <span class="jauge-valeur">—</span>
         </div>
       </section>
 
-      <!-- 4. Cette semaine : l'humidité comparée à la semaine dernière (js/graphiques/comparaison.js) -->
+      <!-- 4. Évolution : les onglets de période (au milieu), puis 3 tuiles avec une courbe (js/graphiques/evolution.js).
+           Pas de titre visible : aria-label donne quand même un nom à la section pour les lecteurs d'écran.
+           Les onglets changent la période des 3 courbes en même temps.
+           aria-busy="true" pendant le chargement d'une période : les courbes pâlissent (CSS) -->
+      <section class="evolution" id="evolution" aria-label="Évolution des mesures">
+        <!-- aria-pressed="true" = l'onglet choisi (lu par les lecteurs d'écran, et utilisé par le CSS) -->
+        <div class="onglets" role="group" aria-label="Période des courbes">
+          <button class="onglet" type="button" data-periode="jour" aria-pressed="false">24 h</button>
+          <button class="onglet" type="button" data-periode="semaine" aria-pressed="true">7 jours</button>
+          <button class="onglet" type="button" data-periode="mois" aria-pressed="false">30 jours</button>
+        </div>
+
+        <article class="tuile tuile-mesure tuile-evolution" id="conductivite" data-metric="soil_EC">
+          <h3 class="titre-tuile"><span class="icone" aria-hidden="true">⚡</span>Conductivité</h3>
+          <p class="valeur">—</p>
+          <div class="graphique" role="img" aria-label="Courbe de la conductivité">
+            <canvas></canvas>
+          </div>
+        </article>
+
+        <article class="tuile tuile-mesure tuile-evolution" id="conductivite-eau" data-metric="soil_pore_EC">
+          <h3 class="titre-tuile"><span class="icone" aria-hidden="true">💦</span>Conductivité de l'eau</h3>
+          <p class="valeur">—</p>
+          <div class="graphique" role="img" aria-label="Courbe de la conductivité de l'eau">
+            <canvas></canvas>
+          </div>
+        </article>
+
+        <article class="tuile tuile-mesure tuile-evolution" id="permittivite" data-metric="epsilon">
+          <h3 class="titre-tuile"><span class="icone" aria-hidden="true">〰️</span>Permittivité diélectrique</h3>
+          <p class="valeur">—</p>
+          <div class="graphique" role="img" aria-label="Courbe de la permittivité diélectrique">
+            <canvas></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- 5. Cette semaine (tout en bas) : l'humidité comparée à la semaine dernière (js/graphiques/comparaison.js) -->
       <section class="tuile tuile-comparaison" id="comparaison">
-        <p class="titre-tuile"><span class="icone" aria-hidden="true">📅</span>Cette semaine</p>
-        <h2 id="comparaison-titre">—</h2>
-        <p class="sous-titre">Humidité moyenne de la terre, jour par jour</p>
+        <h2 class="titre-tuile"><span class="icone" aria-hidden="true">📅</span>Cette semaine</h2>
+        <p id="comparaison-titre" class="verdict">—</p>
         <!-- La légende : chaque moyenne avec le même trait que sa courbe (plein ou en pointillés) -->
         <div class="comparaison-chiffres">
           <p class="maintenant">
@@ -109,77 +147,11 @@
           <canvas></canvas>
         </div>
       </section>
-
-      <!-- 5. Évolution : les onglets de période, puis 3 tuiles avec une courbe (js/graphiques/evolution.js).
-           Les onglets changent la période des 3 courbes en même temps.
-           aria-busy="true" pendant le chargement d'une période : les courbes pâlissent (CSS) -->
-      <section class="evolution" id="evolution" aria-labelledby="evolution-titre">
-        <div class="evolution-entete">
-          <div>
-            <h2 id="evolution-titre">Évolution</h2>
-            <p>Comment le sol change avec le temps</p>
-          </div>
-          <!-- aria-pressed="true" = l'onglet choisi (lu par les lecteurs d'écran, et utilisé par le CSS) -->
-          <div class="onglets" role="group" aria-label="Période des courbes">
-            <button class="onglet" type="button" data-periode="jour" aria-pressed="false">24 h</button>
-            <button class="onglet" type="button" data-periode="semaine" aria-pressed="true">7 jours</button>
-            <button class="onglet" type="button" data-periode="mois" aria-pressed="false">30 jours</button>
-          </div>
-        </div>
-
-        <!-- Chaque tuile : valeur actuelle, tendance, explication, courbe, puis min / moyenne / max
-             (la tendance, les chiffres et le aria-label de la courbe sont écrits par dashboard.js) -->
-        <article class="tuile tuile-mesure tuile-evolution" id="conductivite" data-metric="soil_EC">
-          <h3 class="titre-tuile"><span class="icone" aria-hidden="true">⚡</span>Conductivité</h3>
-          <p class="valeur">—</p>
-          <p class="tendance"><span class="fleche" aria-hidden="true"></span><span class="tendance-texte">—</span></p>
-          <p class="explication">Les sels minéraux de la terre (nutriments, engrais) : ce qui nourrit les plantes.</p>
-          <div class="graphique" role="img" aria-label="Courbe de la conductivité">
-            <canvas></canvas>
-          </div>
-          <dl class="stats">
-            <div><dt>Min</dt><dd class="stat-min">—</dd></div>
-            <div><dt>Moyenne</dt><dd class="stat-moyenne">—</dd></div>
-            <div><dt>Max</dt><dd class="stat-max">—</dd></div>
-          </dl>
-        </article>
-
-        <article class="tuile tuile-mesure tuile-evolution" id="conductivite-eau" data-metric="soil_pore_EC">
-          <h3 class="titre-tuile"><span class="icone" aria-hidden="true">💦</span>Conductivité de l'eau</h3>
-          <p class="valeur">—</p>
-          <p class="tendance"><span class="fleche" aria-hidden="true"></span><span class="tendance-texte">—</span></p>
-          <p class="explication">Les sels dissous dans l'eau du sol, celle que boivent les racines.</p>
-          <div class="graphique" role="img" aria-label="Courbe de la conductivité de l'eau">
-            <canvas></canvas>
-          </div>
-          <dl class="stats">
-            <div><dt>Min</dt><dd class="stat-min">—</dd></div>
-            <div><dt>Moyenne</dt><dd class="stat-moyenne">—</dd></div>
-            <div><dt>Max</dt><dd class="stat-max">—</dd></div>
-          </dl>
-        </article>
-
-        <article class="tuile tuile-mesure tuile-evolution" id="permittivite" data-metric="epsilon">
-          <h3 class="titre-tuile"><span class="icone" aria-hidden="true">〰️</span>Permittivité diélectrique</h3>
-          <p class="valeur">—</p>
-          <p class="tendance"><span class="fleche" aria-hidden="true"></span><span class="tendance-texte">—</span></p>
-          <p class="explication">Une mesure électrique (sans unité) qui suit l'eau du sol : plus elle est haute, plus la terre est humide.</p>
-          <div class="graphique" role="img" aria-label="Courbe de la permittivité diélectrique">
-            <canvas></canvas>
-          </div>
-          <dl class="stats">
-            <div><dt>Min</dt><dd class="stat-min">—</dd></div>
-            <div><dt>Moyenne</dt><dd class="stat-moyenne">—</dd></div>
-            <div><dt>Max</dt><dd class="stat-max">—</dd></div>
-          </dl>
-        </article>
-      </section>
     </div>
   </main>
 
-  <!-- Pied de page : d'où viennent les données + l'action secondaire -->
+  <!-- Pied de page : l'action secondaire -->
   <footer class="pied-dashboard">
-    <p class="note-donnees">Les mesures viennent de la sonde plantée dans la parcelle, toutes les 5 minutes. La page se met à jour toute seule.</p>
     <a class="bouton bouton-ar bouton-ar-bas" href="ar.html">Réalité Augmentée</a>
   </footer>
 
@@ -187,14 +159,14 @@
   <!-- Scripts avec 'defer' : téléchargés en parallèle sans bloquer l'affichage, exécutés dans l'ordre -->
   <!-- Chart.js (librairie de graphiques) EN PREMIER : les fichiers js/graphiques/ s'en servent -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-  <script src="config_API.js?v=6" defer></script>
-  <script src="js/donnees.js?v=6" defer></script>
-  <script src="js/composants.js?v=6" defer></script>
-  <script src="js/graphiques/qualite-sol.js?v=6" defer></script>
-  <script src="js/graphiques/barre-humidite.js?v=6" defer></script>
-  <script src="js/graphiques/jauge-temperature.js?v=6" defer></script>
-  <script src="js/graphiques/evolution.js?v=6" defer></script>
-  <script src="js/graphiques/comparaison.js?v=6" defer></script>
-  <script src="dashboard.js?v=6" defer></script>
+  <script src="config_API.js?v=9" defer></script>
+  <script src="js/donnees.js?v=9" defer></script>
+  <script src="js/composants.js?v=9" defer></script>
+  <script src="js/graphiques/qualite-sol.js?v=9" defer></script>
+  <script src="js/graphiques/barre-humidite.js?v=9" defer></script>
+  <script src="js/graphiques/jauge-temperature.js?v=9" defer></script>
+  <script src="js/graphiques/evolution.js?v=9" defer></script>
+  <script src="js/graphiques/comparaison.js?v=9" defer></script>
+  <script src="dashboard.js?v=9" defer></script>
 </body>
 </html>

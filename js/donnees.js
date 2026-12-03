@@ -37,7 +37,7 @@ async function lireHistorique(device, metric, from = '-7d', interval = '1d') {
 }
 
 // Les valeurs d'une liste de points [{ t, v }, …], sans les trous (v = null : pas de mesure à ce moment-là)
-// [{ v: 2.9 }, { v: null }, { v: 3.1 }] → [2.9, 3.1]. Utilisée par dashboard.js (min, max, tendance)
+// [{ v: 2.9 }, { v: null }, { v: 3.1 }] → [2.9, 3.1]. Utilisée par dashboard.js (le plus bas et le plus haut d'une courbe)
 function valeursSansTrous(points) {
   const valeurs = [];
   for (const point of points) {

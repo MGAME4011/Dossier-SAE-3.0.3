@@ -15,13 +15,13 @@ function dessinerComparaison(conteneur, avant, maintenant) {
   if (ancien) ancien.destroy();
 
   // Les jours de la semaine (axe du bas), les valeurs de cette semaine et la taille des ronds
-  const jours = [];   // "lun.", "mar."…
+  const jours = [];   // "lun", "mar"…
   const titres = [];  // "lundi", "mardi"… (dans l'infobulle)
   const valeursMaintenant = [];
   const ronds = [];
   for (const point of maintenant) {
     const date = new Date(point.t);
-    jours.push(date.toLocaleDateString('fr-FR', { weekday: 'short' }));
+    jours.push(date.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')); // "lun." → "lun"
     titres.push(date.toLocaleDateString('fr-FR', { weekday: 'long' }));
     valeursMaintenant.push(point.v);
     ronds.push(0);             // pas de rond…
@@ -76,7 +76,7 @@ function dessinerComparaison(conteneur, avant, maintenant) {
       ],
     },
     options: {
-      maintainAspectRatio: false, // hauteur fixée dans le CSS (.tuile-comparaison .graphique)
+      maintainAspectRatio: false, // hauteur fixée dans le CSS (.tuile-comparaison .graphique : 220px, 260px, 300px)
       interaction: { mode: 'index', intersect: false }, // l'infobulle montre les 2 semaines pour le jour survolé
       plugins: {
         legend: { display: false }, // la légende est en HTML (les 2 moyennes au-dessus du graphique)

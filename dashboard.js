@@ -8,7 +8,7 @@
 
 const zoneDonnees = document.querySelector('#donnees');           // index.html
 const statutDonnees = document.querySelector('#statut-donnees');  // dashboard.html
-const tuilesMesures = document.querySelectorAll('.tuile-mesure'); // dashboard.html : les 5 grandeurs
+const tuilesMesures = document.querySelectorAll('.tuile-mesure'); // dashboard.html : les tuiles avec un gros chiffre
 const onglets = document.querySelectorAll('.onglet');             // dashboard.html : 24 h / 7 jours / 30 jours
 
 // Les 3 tuiles "Évolution" : la grandeur de l'API, la tuile, son nom, la couleur de la courbe
@@ -20,7 +20,7 @@ const HISTORIQUES = [
 ];
 
 // Ce que l'API doit renvoyer pour chaque onglet (voir lireHistorique dans js/donnees.js)
-// et le nom court de la période, écrit dans les tuiles ("+7 % sur 7 jours")
+// et le nom court de la période (dans la phrase lue par les lecteurs d'écran)
 const PERIODES = {
   jour:    { from: '-23h', interval: '1h', court: '24 h' },     // 24 points : 1 par heure
   semaine: { from: '-6d',  interval: '1d', court: '7 jours' },  // 7 points : 1 par jour
@@ -49,11 +49,14 @@ async function afficherTableauDeBord() {
     const heureMesure = plante.soil_status.measured_at;
     if (tuilesMesures.length > 0 && heureMesure !== derniereMesure) {
       sonde = plante.device.device_id; // ex. "capteur-jardin-sol2"
-      document.querySelector('#parcelle').textContent = tracker.name; // "T03 · Sud centre"
+      // La fiche de l'espèce de la plante, pour savoir quelle température du sol lui convient
+      // API : GET /species/{slug} → care.soil_temperature_c = { min: 3, max: 35 }
+      const espece = await lireApi('/species/' + plante.species.slug);
+
       afficherValeurs(plante);
       await preparerChartJs();
       afficherQualite(plante);
-      afficherMesuresActuelles(plante);
+      afficherMesuresActuelles(plante, espece.care.soil_temperature_c);
       await afficherComparaison();
       await dessinerHistoriques();
       document.querySelector('.grille-mesures').setAttribute('aria-busy', 'false'); // chargement fini
@@ -72,7 +75,7 @@ async function afficherTableauDeBord() {
   }
 }
 
-// La dernière valeur de chaque grandeur, en gros dans sa tuile (data-metric = la clé "sensor" de l'API)
+// La dernière valeur de chaque grandeur, en gros sous le titre de sa tuile (data-metric = la clé "sensor" de l'API)
 function afficherValeurs(plante) {
   for (const tuile of tuilesMesures) {
     const mesure = plante.latest.find((m) => m.sensor === tuile.dataset.metric);
@@ -83,7 +86,7 @@ function afficherValeurs(plante) {
 // Réglages communs à tous les graphiques Chart.js
 async function preparerChartJs() {
   // Les graphiques sont des dessins (canvas) : la police doit être chargée AVANT de dessiner
-  await document.fonts.load('600 14px "Bricolage Grotesque"');
+  await document.fonts.load('600 16px "Bricolage Grotesque"');
 
   Chart.defaults.font.family = '"Bricolage Grotesque", system-ui, sans-serif';
   Chart.defaults.font.weight = 600;
@@ -92,8 +95,8 @@ async function preparerChartJs() {
 
   // Taille du texte des graphiques : un "breakpoint" en JS, comme les @media du CSS
   // (le CSS ne peut pas changer le texte dessiné DANS un canvas)
-  Chart.defaults.font.size = 14;                                // ordinateur, tablette
-  if (window.innerWidth < 768) Chart.defaults.font.size = 12;   // téléphone : un peu plus petit
+  Chart.defaults.font.size = 16;                                // ordinateur, tablette
+  if (window.innerWidth < 768) Chart.defaults.font.size = 14;   // téléphone : un peu plus petit
 
   // Les infobulles (quand on survole ou touche une courbe) aux couleurs du site :
   // fond crème, texte brun, coins arrondis, et la valeur en gros
@@ -111,21 +114,27 @@ async function preparerChartJs() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
 }
 
-// Tuile "Qualité du sol" : le message (comme en AR) + le schéma en 3 zones
+// Les mots de l'API (soil_status.state) traduits en état pour la couleur des tuiles (css/dashboard.css) :
+// ok → "bien" (vert), dry = sec → "bas" (saumon), wet = trop humide → "haut" (orange)
+const ETATS_SOL = { ok: 'bien', dry: 'bas', wet: 'haut' };
+
+// Tuile "Qualité du sol" : le verdict (comme en AR) + le schéma en 3 zones
+// (le gros chiffre, l'humidité exacte, est déjà écrit par afficherValeurs)
 function afficherQualite(plante) {
   const etatSol = plante.soil_status; // { state: 'ok', moisture: 15.2, min: 5, max: 25, … }
-  const message = messageSol(etatSol);  // js/donnees.js : "Le sol va bien" / "Il faut continuer…"
+  document.querySelector('#qualite-titre').textContent = messageSol(etatSol).titre; // js/donnees.js : "Le sol va bien"
 
-  document.querySelector('#qualite-titre').textContent = message.titre;
-  document.querySelector('#qualite-conseil').textContent = message.conseil;
-  document.querySelector('#qualite-detail').textContent =
-    'Humidité : ' + enTexte(etatSol.moisture) + ' %, idéale entre ' + etatSol.min + ' et ' + etatSol.max + ' %';
+  // Les tuiles Qualité du sol et Humidité prennent la couleur de l'état du sol
+  // (le gros chiffre, et "Le sol va bien") : vert si ça va, saumon si c'est sec, orange si c'est trop humide
+  document.querySelector('#qualite').dataset.etat = ETATS_SOL[etatSol.state];
+  document.querySelector('#humidite').dataset.etat = ETATS_SOL[etatSol.state];
 
   dessinerQualiteSol(document.querySelector('#qualite .schema-qualite'), etatSol); // js/graphiques/qualite-sol.js
 }
 
-// L'heure de la dernière mesure, l'humidité (3 lignes) et la température (jauge)
-function afficherMesuresActuelles(plante) {
+// L'heure de la dernière mesure, l'humidité (3 lignes) et la température (jauge + indicateur)
+// temperatureIdeale = la température du sol qui convient à la plante : { min: 3, max: 35 }
+function afficherMesuresActuelles(plante, temperatureIdeale) {
   const date = new Date(plante.soil_status.measured_at);
   document.querySelector('#mise-a-jour').textContent =
     'Dernière mesure à ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); // "09:42"
@@ -135,10 +144,11 @@ function afficherMesuresActuelles(plante) {
     humidite.v, plante.soil_status.min, plante.soil_status.max);
 
   const temperature = plante.latest.find((m) => m.sensor === 'soil_temperature');
-  dessinerJaugeTemperature(document.querySelector('#temperature .graphique'), temperature.v);
+  dessinerJaugeTemperature(document.querySelector('#temperature .graphique'),
+    temperature.v, temperatureIdeale.min, temperatureIdeale.max);
 }
 
-// Les 3 courbes "Évolution", sur la période de l'onglet choisi, avec leur résumé
+// Les 3 courbes "Évolution", sur la période de l'onglet choisi
 async function dessinerHistoriques() {
   const reglage = PERIODES[periode]; // ex. { from: '-6d', interval: '1d', court: '7 jours' }
   const evolution = document.querySelector('#evolution');
@@ -151,50 +161,19 @@ async function dessinerHistoriques() {
     // c'est le nouveau clic qui dessine (sinon les tuiles mélangeraient 2 périodes)
     if (PERIODES[periode] !== reglage) return;
 
-    const tuile = document.querySelector('#' + historique.id);
-    dessinerEvolution(tuile.querySelector('.graphique'), points, historique.couleur, historique.unite, periode); // js/graphiques/evolution.js
-    afficherResume(tuile, points, historique, reglage);
+    const graphique = document.querySelector('#' + historique.id + ' .graphique');
+    dessinerEvolution(graphique, points, historique.couleur, historique.unite, periode); // js/graphiques/evolution.js
+
+    // Pour les lecteurs d'écran (qui ne "voient" pas le canvas) : une phrase qui résume la courbe.
+    // Math.min(...valeurs) = la plus petite valeur du tableau (les "..." étalent le tableau)
+    const valeurs = valeursSansTrous(points); // js/donnees.js
+    if (valeurs.length > 0) {
+      graphique.setAttribute('aria-label', historique.nom + ' sur ' + reglage.court +
+        ' : entre ' + enTexte(Math.min(...valeurs)) + ' et ' + enTexte(Math.max(...valeurs)) + ' ' + historique.unite);
+    }
   }
 
   evolution.setAttribute('aria-busy', 'false');
-}
-
-// Le résumé d'une courbe, en mots et en chiffres (comme l'appli Santé) :
-//   - la tendance : "↗ +7 % sur 7 jours", "↘ −5 % sur 7 jours" ou "→ Stable sur 7 jours"
-//   - le plus bas, la moyenne et le plus haut de la période
-function afficherResume(tuile, points, historique, reglage) {
-  const valeurs = valeursSansTrous(points); // js/donnees.js
-  if (valeurs.length === 0) return;         // aucune mesure sur la période : on laisse les "—"
-
-  // La tendance : de combien de % la valeur a changé entre le début et la fin de la période
-  const premiere = valeurs[0];
-  const derniere = valeurs[valeurs.length - 1];
-  let changement = 0; // si la 1re valeur vaut 0, on ne peut pas diviser par 0 : on reste à "Stable"
-  if (premiere !== 0) changement = (derniere - premiere) / premiere * 100;
-
-  let fleche = '→';
-  let texte = 'Stable';                                      // moins de 2 % de changement : stable
-  if (changement >= 2) {
-    fleche = '↗';
-    texte = '+' + Math.round(changement) + ' %';             // "+7 %"
-  }
-  if (changement <= -2) {
-    fleche = '↘';
-    texte = '−' + Math.round(-changement) + ' %';            // "−5 %"
-  }
-  tuile.querySelector('.fleche').textContent = fleche;
-  tuile.querySelector('.tendance-texte').textContent = texte + ' sur ' + reglage.court;
-
-  // Math.min(...valeurs) = la plus petite valeur du tableau (les "..." étalent le tableau)
-  const min = Math.min(...valeurs);
-  const max = Math.max(...valeurs);
-  tuile.querySelector('.stat-min').textContent = enTexte(min);
-  tuile.querySelector('.stat-moyenne').textContent = enTexte(moyenne(points));
-  tuile.querySelector('.stat-max').textContent = enTexte(max);
-
-  // Pour les lecteurs d'écran (qui ne "voient" pas le canvas) : une phrase qui résume la courbe
-  tuile.querySelector('.graphique').setAttribute('aria-label',
-    historique.nom + ' sur ' + reglage.court + ' : entre ' + enTexte(min) + ' et ' + enTexte(max) + ' ' + historique.unite);
 }
 
 // Tuile "Cette semaine" : humidité moyenne de cette semaine contre la semaine dernière
@@ -208,7 +187,7 @@ async function afficherComparaison() {
   const moyenneAvant = moyenne(avant);
   const moyenneMaintenant = moyenne(maintenant);
 
-  // Le titre, comme "En avance de 7370 pas" : on compare les 2 moyennes
+  // Le verdict, comme "En avance de 7370 pas" dans les applis de sport : on compare les 2 moyennes
   // (moins de 0,5 % d'écart : on considère que c'est pareil)
   let titre = 'Sol aussi humide que la semaine dernière';
   if (moyenneMaintenant > moyenneAvant + 0.5) titre = 'Sol plus humide que la semaine dernière';
