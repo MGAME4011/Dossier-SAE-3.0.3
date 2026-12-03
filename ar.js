@@ -2,24 +2,27 @@
 //   etat-scan ──(tracker T03 vu)──▶ etat-detecte ──(1,5 s)──▶ etat-donnees
 //       ▲─────────────────────(tracker perdu)──────────────────────┘
 // Scripts nécessaires avant : config_API.js, js/donnees.js (GRANDEURS, messageSol),
-// js/composants.js (creerPanneauEtat, creerBulleMesure, sansAccents)
+// js/composants.js (creerPanneauEtat, creerCartePanneau, creerBulle, creerEtiquette)
 
 const scene = document.querySelector('a-scene');
 const statut = document.querySelector('#statut'); // la bulle verte de l'écran 1
 const CONSIGNE = 'Capturez le tracker correspondant à votre parcelle';
 
-// Où poser les 3 bulles 3D. Repère du tracker : 1 = largeur du tracker,
-// +Y vers le haut, +Z vers vous, -Z derrière le tracker (vers la parcelle). À régler sur place.
+// Où poser les bulles 3D, et leur icône (un emoji, comme sur la maquette).
+// Repère du tracker : 1 = largeur du tracker, +Y vers le haut, +Z vers vous,
+// -Z derrière le tracker (vers la parcelle). À régler sur place.
+// Plus une bulle est LOIN du tracker, plus elle tremble : un petit tremblement du tracker
+// devient un grand mouvement au bout du "bras". D'où des z entre -0.5 et -0.8.
 const BULLES = [
-  { sensor: 'soil_temperature', position: '1.3 1.2 -1' },
-  { sensor: 'soil_moisture',    position: '-1.3 0.8 -1' },
-  { sensor: 'soil_EC',          position: '1.2 -0.2 -1.5' },
-  { sensor: 'soil_pore_EC',     position: '-1.2 -0.2 -1.5' }, // nouvelle
+  { sensor: 'soil_temperature', icone: '🌡️', position: '1.3 1.1 -0.5' },
+  { sensor: 'soil_moisture',    icone: '💧', position: '-1.3 0.8 -0.5' },
+  { sensor: 'soil_EC',          icone: '⚡', position: '1.3 -0.2 -0.8' },
+  { sensor: 'soil_pore_EC',     icone: '💦', position: '-1.3 -0.2 -0.8' },
 ];
 
 // La qualité du sol n'est pas une mesure de capteur : elle a sa propre bulle
 const QUALITES = { ok: 'Bonne', dry: 'Sol sec', wet: 'Trop humide' };
-const POSITION_QUALITE = '0 1.8 -1.2';
+const POSITION_QUALITE = '0 1.8 -0.6';
 
 let ancreT03 = null; // l'ancre de NOTRE tracker (créée par creerAncre)
 let visible = null;  // le tracker visé en ce moment
@@ -45,6 +48,11 @@ async function demarrerAR() {
   // dans le même ordre (target_index 0, 1, 2…)
   const pack = await lireApi('/ar/packs/' + PACK);
   await scenePrete;
+
+  // Les cartes 3D sont dessinées avec la police du site : elle doit être chargée AVANT
+  // de dessiner, sinon le canvas prend une police par défaut (et ne se redessine pas)
+  await document.fonts.load('700 20px "Bricolage Grotesque"');
+  await document.fonts.load('800 20px "Bricolage Grotesque"');
 
   for (const cible of pack.targets) {
     scene.append(creerAncre(cible));
@@ -94,22 +102,8 @@ function creerAncre(cible) {
 
     ancre.append(cadre, panneau, bulles);
   } else {
-    // Les autres parcelles : un bandeau avec leur nom (comme dans le code d'origine)
-    const bandeau = document.createElement('a-plane');
-    bandeau.setAttribute('width', 1);
-    bandeau.setAttribute('height', 0.25);
-    bandeau.setAttribute('position', '0 0.65 0');
-    bandeau.setAttribute('color', '#0e1512');
-    bandeau.setAttribute('opacity', 0.85);
-
-    const texte = document.createElement('a-text');
-    texte.setAttribute('value', sansAccents(cible.tracker.group));
-    texte.setAttribute('align', 'center');
-    texte.setAttribute('width', 0.95);
-    texte.setAttribute('wrap-count', 30);
-    texte.setAttribute('position', '0 0.65 0.01');
-
-    ancre.append(bandeau, texte);
+    // Les autres parcelles : une étiquette avec leur nom, au-dessus de leur tracker
+    ancre.append(creerEtiquette(cible.tracker.group, '0 0.7 0'));
   }
 
   ancre.addEventListener('targetFound', () => trackerTrouve(cible));
@@ -119,16 +113,23 @@ function creerAncre(cible) {
 
 // Met les mesures dans le panneau 3D et dans les bulles 3D
 function remplir(plant) {
+  // Le panneau : on remplace la carte "Analyse du sol…" par une carte avec le vrai message
   const message = messageSol(plant.soil_status); // js/donnees.js
-  ancreT03.querySelector('.titre-sol').setAttribute('value', sansAccents(message.titre));
-  ancreT03.querySelector('.conseil-sol').setAttribute('value', sansAccents(message.conseil));
+  const panneau = ancreT03.querySelector('.panneau');
+  panneau.querySelector('.carte-panneau').remove();
+  panneau.append(creerCartePanneau(message.titre, message.conseil));
+
+  // Une bulle par mesure
   const groupe = ancreT03.querySelector('.bulles');
   for (const bulle of BULLES) {
     const mesure = plant.latest.find((m) => m.sensor === bulle.sensor);
-    groupe.append(creerBulleMesure(GRANDEURS[bulle.sensor].libelle, mesure, bulle.position));
-    const qualite = QUALITES[plant.soil_status.state] ?? '-';
-    groupe.append(creerBulle('Qualité du sol', qualite, POSITION_QUALITE));
+    const valeur = formater(mesure).replace('.', ','); // "11.3 °C" → "11,3 °C" (formater : config_API.js)
+    groupe.append(creerBulle(bulle.icone, GRANDEURS[bulle.sensor].libelle, valeur, bulle.position));
   }
+
+  // La qualité du sol : UNE seule bulle, donc APRÈS la boucle (dans la boucle, elle était créée 4 fois)
+  const qualite = QUALITES[plant.soil_status.state] ?? '-';
+  groupe.append(creerBulle('🌱', 'Qualité du sol', qualite, POSITION_QUALITE));
 }
 
 function trackerTrouve(cible) {

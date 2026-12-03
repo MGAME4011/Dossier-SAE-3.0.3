@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/commun.css">
   <link rel="stylesheet" href="css/ar.css">
   <link rel="stylesheet" href="css/desktop.css">
-  <!-- API + outils partagés (GRANDEURS, messageSol, creerPanneauEtat, creerBulleMesure…) -->
+  <!-- API + outils partagés (GRANDEURS, messageSol, creerPanneauEtat, creerBulle…) -->
   <script src="config_API.js"></script>
   <script src="js/donnees.js"></script>
   <script src="js/composants.js"></script>
@@ -24,8 +24,11 @@
      "chargement" : le cercle tourne dans le viseur tant que MindAR se prépare (ar.js l'enlève) -->
 <body class="mode-ar etat-scan chargement">
   <div id="ar">
+    <!-- filterMinCF et filterBeta : MindAR LISSE la position du tracker pour qu'elle ne tremble pas
+         (plus les 2 nombres sont petits, plus c'est stable, avec un tout petit retard).
+         missTolerance : le tracker doit manquer 10 images de suite avant d'être "perdu" (défaut : 5) -->
     <a-scene
-      mindar-image="autoStart: false; uiScanning: no; maxTrack: 1"
+      mindar-image="autoStart: false; uiScanning: no; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.001; missTolerance: 10"
       embedded color-space="sRGB" renderer="colorManagement: true"
       vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
