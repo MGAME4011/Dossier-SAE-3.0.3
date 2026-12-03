@@ -1,15 +1,10 @@
-/* Éléments partagés par toutes les pages du site (accueil, dashboard, AR).
-   Un seul site : mêmes éléments sur téléphone et ordinateur, seule la mise en page change (css/desktop.css).
-   Dépend de css/variables.css */
+/* Ce qui est pareil sur toutes les pages */
 
-/* ---------- Police du site (Bricolage Grotesque, voir css/variables.css) ---------- */
 body { font-family: var(--police-texte); }
 h1, h2, h3 { font-family: var(--police-titre); }
-/* Les boutons et champs de formulaire n'héritent pas de la police tout seuls */
 button, input, select, textarea { font-family: inherit; }
 
-/* ---------- Boutons ---------- */
-/* pilule verte, texte clair (ex. "Réalité Augmentée", "Informations de la parcelle") */
+/* Le bouton vert en forme de pilule */
 .bouton {
   display: inline-block;
   padding: 8px 18px;
@@ -17,51 +12,40 @@ button, input, select, textarea { font-family: inherit; }
   background: var(--vert);
   color: var(--texte-clair);
   font-weight: 700;
-  text-decoration: none; /* pas de soulignement */
+  text-decoration: none;
 }
-/* rond brun avec la flèche "<" (même dessin que le bouton retour de l'AR) */
+
+/* Le rond brun avec la flèche de retour */
 .bouton-retour {
-  display: flex; align-items: center; justify-content: center; /* centre la flèche */
+  display: flex; align-items: center; justify-content: center;
   width: 40px; height: 40px; border-radius: 50%;
   background: var(--brun);
 }
-/* la flèche "<" dessinée avec 2 bordures d'un petit carré tourné */
 .bouton-retour::before {
   content: ''; width: 10px; height: 10px;
   border-left: 3px solid #fff; border-bottom: 3px solid #fff;
   transform: translateX(3.5px) rotate(45deg);
 }
 
-/* ---------- Vague de séparation (accueil + écrans AR) ----------
-   Un dessin SVG écrit dans le HTML, juste sous l'en-tête crème : <svg class="vague"><path d="…"/></svg>
-   Le chemin (path) dessine le bas de la zone crème, avec le bord en vague.
-   Sous la vague, le SVG est transparent : on voit le fond de la page (anis sur l'accueil).
-   preserveAspectRatio="none" (dans le HTML) : le dessin s'étire sur toute la largeur de l'écran */
+/* La vague entre le haut crème et le bas de la page */
 .vague {
-  display: block;     /* sinon un petit espace apparaît sous le SVG (comme sous une image) */
+  display: block;
   width: 100%;
   height: 40px;
-  margin-top: -1px;   /* remonte d'1 pixel sur l'en-tête : pas de fine ligne entre les deux */
-  fill: var(--creme); /* la couleur du dessin = celle de l'en-tête */
+  margin-top: -1px;
+  fill: var(--creme);
 }
 
-/* ---------- Photo d'une fleur (cartes de l'accueil ET du dashboard) ----------
-   La même photo, au même format, sur les 2 pages (créée par creerPhotoFleur dans js/composants.js).
-   Un cadre de taille fixe, le même pour toutes les fleurs : un carré sur téléphone, plus large que haut ensuite.
-   object-fit: cover = la photo remplit tout le cadre sans être déformée : ce qui dépasse est coupé.
-   La partie gardée (object-position) est choisie pour chaque fleur : le "cadrage" de la liste FLEURS (js/donnees.js) */
+/* La photo des fleurs : même cadre et même cadrage sur l'accueil et le dashboard */
 .photo-fleur {
-  flex-shrink: 0; /* la photo garde sa taille : c'est le texte à côté qui s'adapte */
+  flex-shrink: 0;
   width: 110px; height: 110px;
   object-fit: cover;
   border-radius: 8px;
 }
-/* Petit téléphone (moins de 360px) : un peu plus petite */
 @media (max-width: 359px) {
   .photo-fleur { width: 90px; height: 90px; }
 }
-/* Tablette (768px et plus) : un cadre plus large que haut (4 / 3), comme sur la maquette.
-   Ordinateur (1024px et plus) : encore plus grand, dans css/desktop.css */
 @media (min-width: 768px) {
   .photo-fleur { width: 150px; height: 112px; }
 }

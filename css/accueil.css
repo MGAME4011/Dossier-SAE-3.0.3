@@ -1,92 +1,82 @@
-/* Écran d'accueil (index.html) — téléphone d'abord (maquette "Écran d'accueil" mobile).
-   Tablette (768px et plus) : @media en bas de ce fichier. Ordinateur (1024px et plus) : css/desktop.css
-   Le haut de la page est crème, le bas est anis :
-   le fond de la page est anis, l'en-tête a un fond crème, et la vague (css/commun.css) fait la jonction */
+/* La page d'accueil : le haut crème, le bas anis, reliés par la vague */
 
-   /*bienvenue
-   
 .page-accueil {
   margin: 0;
   background: var(--anis);
   color: var(--texte-sombre);
 }
 
-/* ---------- 1. En-tête (fond crème) : logo, titre, sous-titre ---------- */
+/* Le haut de la page : logo, titre, phrase et grille des parcelles */
 .entete-accueil {
   padding: 32px 16px 28px;
   background: var(--creme);
   text-align: center;
 }
-/* Sur téléphone, la maquette n'a pas de logo : on le cache (il apparaît à partir de la tablette, en bas du fichier) */
-.entete-accueil .logo { display: none; }
 
-/* Le logo : un rond anis avec la fleur au milieu (assets/images/logo/fleur.png, noire sur fond transparent) */
+/* Le logo n'apparaît qu'à partir de la tablette */
 .entete-accueil .logo {
-  align-items: center; justify-content: center; /* la fleur au milieu du rond (le display: flex est dans le @media) */
-  flex-shrink: 0;                               /* le rond ne s'écrase pas à côté du titre */
+  display: none;
+  align-items: center; justify-content: center;
+  flex-shrink: 0;
   width: 96px; height: 96px;
   border-radius: 50%;
   background: var(--anis);
 }
-.entete-accueil .logo img { width: 60%; } /* la fleur prend 60 % du rond : il reste une marge anis autour */
+.entete-accueil .logo img { width: 60%; }
 
 .entete-accueil h1 {
   margin: 0;
-  font-size: 36px; font-weight: 800; line-height: 1; /* 36px : "GROUND CHECKER" tient sur 1 ligne sur un téléphone de 375px */
+  font-size: 36px; font-weight: 800; line-height: 1;
 }
 .sous-titre {
-  margin: 12px 0 0; /* 12px d'espace au-dessus, sous le titre */
+  margin: 12px 0 0;
   font-size: 18px; font-weight: 700; line-height: 1.3;
 }
-/* "T03" : plus gros et en saumon. Sur téléphone, seul sur sa ligne (display: block), comme sur la maquette */
 .nom-parcelle {
   display: block;
   color: var(--saumon);
   font-size: 22px; font-weight: 800;
 }
 
-/* ---------- La grille des parcelles : 5 colonnes × 2 lignes ---------- */
+/* La grille des parcelles : 5 colonnes sur 2 lignes */
 .grille-parcelles {
   display: grid;
-  grid-template-columns: repeat(5, 1fr); /* 5 colonnes de la même largeur */
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
   max-width: 400px;
-  margin: 28px auto 0;  /* auto à gauche et à droite : la grille est centrée */
-  padding: 0;           /* une liste <ol> a une marge à gauche… */
-  list-style: none;     /* … et des numéros "1. 2. 3." : on enlève les deux */
+  margin: 28px auto 0;
+  padding: 0;
+  list-style: none;
 }
 .parcelle {
-  display: flex; align-items: center; justify-content: center; /* le nom au milieu de la case */
-  aspect-ratio: 6 / 5;  /* la case est un peu plus large que haute, comme sur la maquette */
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 6 / 5;
   border-radius: 10px;
   background: var(--brun);
   color: var(--texte-clair);
   font-size: 14px; font-weight: 700;
 }
-/* Notre parcelle (T03, classe ajoutée par js/accueil.js) : en saumon, comme le "T03" du sous-titre */
 .parcelle.active {
   background: var(--saumon);
   color: var(--brun);
 }
 
-/* ---------- 2. Les fleurs (fond anis) ---------- */
+/* Les cartes des fleurs : la photo à gauche, le texte à droite */
 .fleurs { padding: 8px 16px 40px; }
 .fleurs h2 {
   margin: 0 0 16px;
   font-size: 18px; font-weight: 800;
 }
-.liste-fleurs { display: flex; flex-direction: column; gap: 14px; } /* les cartes les unes sous les autres */
+.liste-fleurs { display: flex; flex-direction: column; gap: 14px; }
 .message-chargement { margin: 0; text-align: center; font-weight: 700; }
 
-/* Une carte : la photo à gauche, le texte à droite (flex = côte à côte) */
 .carte-fleur {
-  display: flex; align-items: center; gap: 12px; /* align-items: center = la photo et le texte centrés en hauteur */
+  display: flex; align-items: center; gap: 12px;
   padding: 10px;
   border-radius: 14px;
   background: var(--brun);
   color: var(--texte-clair);
 }
-/* La photo (.photo-fleur) : dans css/commun.css, la même que sur le dashboard */
 .carte-fleur h3 {
   margin: 0 0 6px;
   color: var(--jaune);
@@ -94,67 +84,57 @@
 }
 .carte-fleur p { margin: 0; font-size: 14px; line-height: 1.35; }
 
-/* ---------- 3. Les 2 boutons : l'un sous l'autre, sur toute la largeur ---------- */
+/* Les 2 boutons, l'un sous l'autre sur téléphone */
 .boutons-accueil {
   display: flex; flex-direction: column; gap: 12px;
   margin-top: 28px;
 }
 .boutons-accueil .bouton {
-  display: flex; align-items: center; justify-content: center; gap: 10px; /* l'icône et le texte, centrés */
-  min-height: 56px;     /* assez haut pour un doigt */
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px;
   box-sizing: border-box;
   padding: 12px 24px;
   font-size: 20px; font-weight: 800;
 }
-.bouton-informations { color: var(--anis); } /* texte anis sur le vert, comme sur la maquette */
-.bouton-ar-accueil { background: var(--brun); } /* le 2e bouton en brun : le vert reste le bouton principal */
+.bouton-informations { color: var(--anis); }
+.bouton-ar-accueil { background: var(--brun); }
 
-/* L'icône "viseur" du bouton AR : le fichier SVG sert de pochoir (mask), rempli de crème (comme sur le dashboard) */
+/* L'icône du viseur : le SVG sert de pochoir, rempli de crème */
 .icone-ar {
   flex-shrink: 0;
   width: 28px; height: 28px;
   background: var(--texte-clair);
-  -webkit-mask: url('../assets/icons/heroicons--viewfinder-circle.svg') center / contain no-repeat; /* anciens Safari */
+  -webkit-mask: url('../assets/icons/heroicons--viewfinder-circle.svg') center / contain no-repeat;
   mask: url('../assets/icons/heroicons--viewfinder-circle.svg') center / contain no-repeat;
 }
 
-/* Navigation au clavier (touche Tab) : un contour brun bien visible sur le fond anis */
 .page-accueil a:focus-visible { outline: 3px solid var(--brun); outline-offset: 3px; }
 
-/* ---------- Breakpoints : adapter à la taille de l'écran ----------
-   Les tailles du dessus sont celles d'un téléphone. Les @media les changent pour les autres écrans */
-
-/* Petit téléphone (moins de 360px de large) : un titre plus petit pour qu'il tienne sur 1 ligne */
+/* Petit téléphone */
 @media (max-width: 359px) {
   .entete-accueil h1 { font-size: 30px; }
   .sous-titre { font-size: 16px; }
 }
 
-/* ---------- Tablette (768px et plus) ----------
-   Le logo apparaît à gauche du titre, "T03" revient dans la phrase,
-   les cartes ont plus de place et les 2 boutons sont côte à côte */
+/* Tablette : le logo à côté du titre, les boutons côte à côte */
 @media (min-width: 768px) {
   .entete-accueil { padding: 40px 32px 32px; }
-  /* Le logo et le titre sur la même ligne (flex) :
-     align-items: center = le milieu du titre est à la hauteur du milieu du logo,
-     justify-content: center = le logo et le titre sont centrés ensemble sur la page */
   .titre-accueil { display: flex; align-items: center; justify-content: center; gap: 24px; }
   .entete-accueil .logo { display: flex; }
   .entete-accueil h1 { font-size: 56px; }
   .sous-titre { margin-top: 18px; font-size: 20px; }
-  .nom-parcelle { display: inline; font-size: 26px; } /* inline : "T03" dans la phrase, sur la même ligne */
+  .nom-parcelle { display: inline; font-size: 26px; }
 
   .grille-parcelles { max-width: 520px; gap: 12px; margin-top: 36px; }
   .parcelle { font-size: 16px; }
 
-  .fleurs { max-width: 720px; margin: 0 auto; padding: 16px 32px 56px; } /* centré, pas trop large à lire */
+  .fleurs { max-width: 720px; margin: 0 auto; padding: 16px 32px 56px; }
   .fleurs h2 { font-size: 22px; text-align: center; }
   .liste-fleurs { gap: 18px; }
   .carte-fleur { gap: 18px; padding: 12px; }
   .carte-fleur h3 { font-size: 20px; }
   .carte-fleur p { font-size: 16px; }
 
-  /* Les 2 boutons côte à côte (row = en ligne), centrés */
   .boutons-accueil { flex-direction: row; justify-content: center; gap: 16px; margin-top: 36px; }
   .boutons-accueil .bouton { padding: 14px 32px; font-size: 22px; }
 }

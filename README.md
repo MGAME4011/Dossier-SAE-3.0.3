@@ -58,7 +58,7 @@ Dossier-SAE-3.0.3/
 ├── assets/
 │   ├── icons/              Icônes SVG (mesures du dashboard et de l'AR, aide « ? », viseur AR)
 │   ├── images/
-│   │   ├── logo/           Logo (fleur.png)
+│   │   ├── logo/           Logo (fleur.png) et icône de l'onglet (favicon.png)
 │   │   └── ar/             Illustration du tracker, téléphone (volet d'aide du scan)
 │   └── fonts/              Bricolage Grotesque : les 4 graisses utilisées (400, 600, 700, 800) + licence OFL
 │
