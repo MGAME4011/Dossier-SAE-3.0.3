@@ -55,7 +55,7 @@ body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
   padding: 10px 18px; border-radius: 40px;
   background: rgba(38, 84, 62, .85);
   font-family: var(--police-titre); font-weight: 700;
-  font-size: clamp(14px, 4.5vw, 22px); /* le texte rétrécit avec la largeur de l'écran */
+  font-size: 16px; /* 22px sur grand écran, 15px sur écran bas : voir les @media en bas */
   line-height: 1.2; text-align: center;
 }
 
@@ -64,7 +64,7 @@ body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
   position: relative;           /* repère pour placer les 4 coins */
   flex: 1;                      /* prend toute la place libre entre la bulle et le volet */
   min-height: 0;                /* autorise le viseur à rétrécir sur un petit écran */
-  max-height: min(45vw, 260px); /* mais pas plus grand que ça */
+  max-height: 170px;            /* mais pas plus grand que ça (260px sur grand écran) */
   aspect-ratio: 1;              /* toujours carré : largeur = hauteur */
   margin: auto 0;               /* centré dans la place libre */
 }
@@ -99,24 +99,40 @@ body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
   border-radius: 50% 50% 0 0 / 28px 28px 0 0; /* le haut en arc */
 }
 /* ---------- Texte du panneau marron ---------- */
-.volet-aide h2 { margin: 6px 0 4px; font-size: clamp(18px, min(6.5vw, 3.8vh), 28px); line-height: 1.05;
+.volet-aide h2 { margin: 6px 0 4px; font-size: 22px; line-height: 1.05;
   font-family: var(--police-titre); font-weight: 700; }
-.volet-aide p { margin: 0 0 10px; font-size: clamp(13px, min(4.2vw, 2.4vh), 18px); font-weight: 800; line-height: 1.2; }
+.volet-aide p { margin: 0 0 10px; font-size: 15px; font-weight: 800; line-height: 1.2; }
 /* Le tracker et le téléphone, côte à côte, alignés en bas */
 .aide-images { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
 .aide-tracker { /* carré blanc arrondi avec un contour, comme le vrai tracker */
-  width: clamp(44px, 9vh, 84px); height: clamp(44px, 9vh, 84px); box-sizing: border-box; padding: 5px;
+  width: 70px; height: 70px; box-sizing: border-box; padding: 5px;
   background: #fff; border: 3px solid #1a1a1a; border-radius: 12px;
 }
-.aide-telephone { height: clamp(56px, 11.5vh, 108px); }
+.aide-telephone { height: 90px; }
 
-/* ---------- Petits écrans ----------
-   À garder APRÈS les règles du volet : à sélecteur égal, la dernière règle gagne */
+/* ---------- Adaptation à la taille de l'écran ----------
+   Les tailles du dessus sont celles d'un téléphone. Les @media ci-dessous les changent
+   pour les autres écrans. Ordre important : à sélecteur égal, la DERNIÈRE règle gagne,
+   donc les écrans bas (en dernier) passent avant les grands écrans */
 
-/* Écran peu haut (petit téléphone, fenêtre basse) : texte de la bulle plus petit, moins de marge dans le volet */
+/* Grand écran (tablette, ordinateur) : tout un peu plus grand */
+@media (min-width: 768px) {
+  .consigne-scan { font-size: 22px; }
+  .viseur { max-height: 260px; }
+  .volet-aide h2 { font-size: 28px; }
+  .volet-aide p { font-size: 18px; }
+  .aide-tracker { width: 84px; height: 84px; }
+  .aide-telephone { height: 108px; }
+}
+
+/* Écran peu haut (petit téléphone, fenêtre basse) : tout un peu plus petit */
 @media (max-height: 600px) {
   .consigne-scan { font-size: 15px; }
   .volet-aide { padding: 8px 12px 12px; }
+  .volet-aide h2 { font-size: 18px; }
+  .volet-aide p { font-size: 13px; }
+  .aide-tracker { width: 50px; height: 50px; }
+  .aide-telephone { height: 64px; }
 }
 
 /* Téléphone tenu à l'horizontale : on cache les images pour laisser la place au viseur */
@@ -126,5 +142,6 @@ body.mode-ar { margin: 0; font-family: var(--police-texte); color: #fff; }
 
 /* ---------- Écrans 2 et 3 ----------
    Rien ici : le panneau, le cadre et les bulles sont des objets 3D A-Frame,
-   leur style (couleurs, tailles) est dans js/composants.js (creerPanneauEtat, creerBulleMesure) */
+   leur style (couleurs, tailles) est dessiné sur un canvas dans js/composants.js
+   (creerToile, ecrire, creerPlan3D, creerBulle, creerCartePanneau, creerPanneauEtat) */
 
